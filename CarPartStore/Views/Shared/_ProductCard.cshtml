@@ -1,0 +1,83 @@
+﻿@*@model CarPartsStore.Models.Product
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+    <div class="card product-card h-100">
+        <!-- صورة المنتج -->
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="card-img-top product-image" 
+                 alt="@(isRTL ? Model.NameAr : Model.NameEn)"
+                 onerror="this.src='/images/products/default.jpg'">
+        }
+        else
+        {
+            <div class="product-image bg-light d-flex align-items-center justify-content-center">
+                <i class="fas fa-car fa-4x text-muted"></i>
+            </div>
+        }
+        
+        <div class="card-body">
+            <!-- اسم المنتج -->
+            <h6 class="card-title text-truncate" title="@(isRTL ? Model.NameAr : Model.NameEn)">
+                @(isRTL ? Model.NameAr : Model.NameEn)
+            </h6>
+            
+            <!-- رقم القطعة -->
+            <p class="card-text text-muted small mb-2">
+                <i class="fas fa-hashtag me-1"></i>
+                @Model.PartNumber
+            </p>
+            
+            <!-- التصنيف -->
+            @if (Model.Category != null)
+            {
+                <p class="card-text small mb-2">
+                    <i class="fas fa-folder me-1"></i>
+                    <span class="badge bg-secondary">@(isRTL ? Model.Category.NameAr : Model.Category.NameEn)</span>
+                </p>
+            }
+            
+            <!-- الوصف -->
+            @if (!string.IsNullOrEmpty(Model.DescriptionAr) && isRTL)
+            {
+                <p class="card-text small text-truncate" title="@Model.DescriptionAr">
+                    @Model.DescriptionAr
+                </p>
+            }
+            else if (!string.IsNullOrEmpty(Model.DescriptionEn) && !isRTL)
+            {
+                <p class="card-text small text-truncate" title="@Model.DescriptionEn">
+                    @Model.DescriptionEn
+                </p>
+            }
+            
+            <!-- تاريخ الإضافة -->
+            <p class="card-text small text-muted mb-0">
+                <i class="far fa-calendar-alt me-1"></i>
+                @Model.CreatedDate.ToString("yyyy/MM/dd")
+            </p>
+        </div>
+        
+        <div class="card-footer bg-transparent border-top-0">
+            <button class="btn btn-primary w-100" onclick="addToCart(@Model.Id)">
+                <i class="fas fa-cart-plus me-2"></i>
+                @(isRTL ? "أضف إلى السلة" : "Add to Cart")
+            </button>
+            
+            <button class="btn btn-outline-secondary w-100 mt-2" 
+                    onclick="showProductDetails(@Model.Id)">
+                <i class="fas fa-info-circle me-2"></i>
+                @(isRTL ? "تفاصيل" : "Details")
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showProductDetails(productId) {
+        window.location.href = '/Product/Details/' + productId;
+    }
+</script>*@

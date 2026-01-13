@@ -1,0 +1,146 @@
+﻿@model Offers
+@{
+    ViewData["Title"] = "تعديل العرض";
+    Layout = "_AdminLayout";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        @(isRTL ? "تعديل العرض" : "Edit Offer")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="Admin" asp-action="EditOffer" method="post" id="offerForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="AddedAt" />
+                        
+                        <div class="row">
+                            <!-- المنتج -->
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-box me-1"></i>
+                                    @(isRTL ? "المنتج" : "Product")
+                                </label>
+                                <div class="form-control bg-light">
+                                    <strong>@Model.Product?.NameAr</strong><br>
+                                    <small class="text-muted">رقم القطعة: @Model.Product?.PartNumber</small>
+                                </div>
+                                <input type="hidden" asp-for="ProductId" />
+                                <div class="form-text text-warning">
+                                    <i class="fas fa-info-circle"></i>
+                                    @(isRTL ? "لا يمكن تغيير المنتج في العرض الحالي" : "Cannot change product in existing offer")
+                                </div>
+                            </div>
+                            
+                            <!-- نسبة الخصم -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DiscountPercent" class="form-label">
+                                    <i class="fas fa-percentage me-1"></i>
+                                    @(isRTL ? "نسبة الخصم % *" : "Discount % *")
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="DiscountPercent" class="form-control" 
+                                           type="number" min="1" max="100" step="1" required>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <span asp-validation-for="DiscountPercent" class="text-danger small"></span>
+                            </div>
+                            
+                            <!-- تاريخ الانتهاء -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ExpireAt" class="form-label">
+                                    <i class="fas fa-calendar-times me-1"></i>
+                                    @(isRTL ? "تاريخ الانتهاء *" : "Expiry Date *")
+                                </label>
+                                <input asp-for="ExpireAt" class="form-control" 
+                                       type="datetime-local" required>
+                                <span asp-validation-for="ExpireAt" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- معلومات إضافية -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            @(isRTL ? "معلومات العرض" : "Offer Information")
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <small>@(isRTL ? "تاريخ الإضافة:" : "Added Date:")</small><br>
+                                                <strong>@Model.AddedAt.ToString("yyyy/MM/dd HH:mm")</strong>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small>@(isRTL ? "حالة العرض:" : "Offer Status:")</small><br>
+                                                @if (Model.ExpireAt > DateTime.Now)
+                                                {
+                                                    <span class="badge bg-success">
+                                                        @(isRTL ? "نشط" : "Active")
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning">
+                                                        @(isRTL ? "منتهي" : "Expired")
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-controller="Admin" asp-action="Offers" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-right me-2"></i>
+                                        @(isRTL ? "رجوع" : "Back")
+                                    </a>
+                                    <div>
+                                        <a asp-controller="Admin" asp-action="Offers" class="btn btn-outline-secondary me-2">
+                                            @(isRTL ? "إلغاء" : "Cancel")
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ التعديلات" : "Save Changes")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // تعيين التاريخ الحالي كحد أدنى
+            var now = new Date();
+            var month = (now.getMonth() + 1).toString().padStart(2, '0');
+            var day = now.getDate().toString().padStart(2, '0');
+            var hours = now.getHours().toString().padStart(2, '0');
+            var minutes = now.getMinutes().toString().padStart(2, '0');
+            
+            var minDate = now.getFullYear() + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+            $('#ExpireAt').attr('min', minDate);
+        });
+    </script>
+}

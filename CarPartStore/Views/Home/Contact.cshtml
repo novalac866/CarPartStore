@@ -1,0 +1,103 @@
+﻿@model CarPartsStore.Models.ContactModel
+@{
+    ViewData["Title"] = "اتصل بنا";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var whatsappNumber = ViewBag.WhatsAppNumber ?? "+967770836419";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-envelope me-2"></i>@(isRTL ? "اتصل بنا" : "Contact Us")</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/Home/Contact">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Name" class="form-label">@(isRTL ? "الاسم الكامل" : "Full Name")</label>
+                                <input type="text" class="form-control" id="Name" name="Name" 
+                                       value="@Model?.Name" required>
+                                <span class="text-danger">@Html.ValidationMessageFor(m => m.Name)</span>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="Email" class="form-label">@(isRTL ? "البريد الإلكتروني" : "Email")</label>
+                                <input type="email" class="form-control" id="Email" name="Email" 
+                                       value="@Model?.Email" required>
+                                <span class="text-danger">@Html.ValidationMessageFor(m => m.Email)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Subject" class="form-label">@(isRTL ? "الموضوع" : "Subject")</label>
+                            <input type="text" class="form-control" id="Subject" name="Subject" 
+                                   value="@Model?.Subject" required>
+                            <span class="text-danger">@Html.ValidationMessageFor(m => m.Subject)</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Message" class="form-label">@(isRTL ? "الرسالة" : "Message")</label>
+                            <textarea class="form-control" id="Message" name="Message" 
+                                      rows="5" required>@Model?.Message</textarea>
+                            <span class="text-danger">@Html.ValidationMessageFor(m => m.Message)</span>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                @(isRTL ? "إرسال الرسالة" : "Send Message")
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-info-circle me-2"></i>@(isRTL ? "معلومات الاتصال" : "Contact Information")</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6><i class="fas fa-map-marker-alt text-primary me-2"></i>@(isRTL ? "العنوان" : "Address")</h6>
+                        <p class="mb-0">@(isRTL ? "الرياض، المملكة العربية السعودية" : "Riyadh, Saudi Arabia")</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6><i class="fas fa-phone text-primary me-2"></i>@(isRTL ? "الهاتف" : "Phone")</h6>
+                        <p class="mb-0">+966 11 123 4567</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6><i class="fas fa-envelope text-primary me-2"></i>@(isRTL ? "البريد الإلكتروني" : "Email")</h6>
+                        <p class="mb-0">info@carpartsstore.com</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6><i class="fab fa-whatsapp text-success me-2"></i>واتساب</h6>
+                        <p class="mb-0">
+                            <a href="https://wa.me/@whatsappNumber" target="_blank" class="text-decoration-none">
+                                @whatsappNumber
+                            </a>
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <h6><i class="fas fa-clock text-primary me-2"></i>@(isRTL ? "ساعات العمل" : "Working Hours")</h6>
+                        <p class="mb-0">@(isRTL ? "السبت - الخميس: ٩ صباحاً - ٩ مساءً" : "Sat - Thu: 9 AM - 9 PM")</p>
+                        <p class="mb-0">@(isRTL ? "الجمعة: ٤ مساءً - ١٠ مساءً" : "Friday: 4 PM - 10 PM")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

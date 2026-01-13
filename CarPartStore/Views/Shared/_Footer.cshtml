@@ -1,0 +1,33 @@
+﻿@inject CarPartsStore.Data.ApplicationDbContext _context
+@using Microsoft.EntityFrameworkCore
+
+@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+
+    // جلب أول صف من جدول Settings (لديك رقم واتساب هناك)
+    var setting = await _context.Settings.FirstOrDefaultAsync();
+
+    var whatsappNumber = setting != null ? setting.WhatsAppNumber : "1234567890";
+}
+
+<footer class="footer mt-auto">
+    <div class="container py-2">
+        <div class="row">
+            <div class="col-12 text-center">
+                <span class="small">
+                    <i class="fas fa-copyright me-1"></i>
+                    @DateTime.Now.Year @(isRTL ? "متجر قطع غيار السيارات" : "Car Parts Store")
+                </span>
+                <br>
+
+                <a href="https://wa.me/@whatsappNumber"
+                   class="small text-decoration-none"
+                   style="color: #AAAAAA;"
+                   target="_blank">
+                    <i class="fab fa-whatsapp me-1"></i>
+                    @(isRTL ? "تواصل معنا عبر واتساب" : "Contact Us on WhatsApp")
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>

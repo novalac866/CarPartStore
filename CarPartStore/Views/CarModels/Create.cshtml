@@ -1,0 +1,146 @@
+﻿@model CarModel
+@{
+        Layout = "_AdminLayout";
+    ViewData["Title"] = "إضافة موديل جديد";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var companies = ViewBag.Companies as List<Company>;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        @(isRTL ? "إضافة موديل جديد" : "Add New Car Model")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- عرض أخطاء التحقق -->
+                    @if (ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            @(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")
+                            <ul class="mb-0 mt-2">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    
+                    <form method="post" asp-action="Create" id="carModelForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- الشركة المصنعة -->
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="CompanyId" class="form-label">
+                                    <i class="fas fa-industry me-1"></i>
+                                    @(isRTL ? "الشركة المصنعة *" : "Manufacturer *")
+                                </label>
+                                <select asp-for="CompanyId" class="form-select" required>
+                                    <option value="">@(isRTL ? "اختر الشركة المصنعة" : "Select Manufacturer")</option>
+                                    @if (companies != null && companies.Any())
+                                    {
+                                        foreach (var company in companies)
+                                        {
+                                            <option value="@company.Id">@company.NameAr (@company.NameEn)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CompanyId" class="text-danger small"></span>
+                                <div class="form-text">
+                                    @if (companies != null && !companies.Any())
+                                    {
+                                        <span class="text-danger">
+                                            <i class="fas fa-exclamation-circle me-1"></i>
+                                            @(isRTL ? "لا توجد شركات متاحة. الرجاء إضافة شركة أولاً." : "No companies available. Please add a company first.")
+                                        </span>
+                                    }
+                                    <a href="/Admin/Companies/Create" target="_blank" class="small d-block mt-1">
+                                        <i class="fas fa-plus me-1"></i>
+                                        @(isRTL ? "إضافة شركة جديدة" : "Add new company")
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- اسم الموديل بالعربي -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameAr" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "اسم الموديل بالعربي *" : "Model Name (Arabic) *")
+                                </label>
+                                <input asp-for="NameAr" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameAr" class="text-danger small"></span>
+                            </div>
+
+                            <!-- اسم الموديل بالإنجليزي -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameEn" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "Model Name (English) *" : "اسم الموديل بالإنجليزي *")
+                                </label>
+                                <input asp-for="NameEn" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Admin/CarModels" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        @(isRTL ? "رجوع للقائمة" : "Back to List")
+                                    </a>
+                                    
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-danger me-2">
+                                            @(isRTL ? "إعادة تعيين" : "Reset")
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ الموديل" : "Save Model")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // تأكد من اختيار شركة
+            $('#carModelForm').submit(function(e) {
+                var companyId = $('#CompanyId').val();
+                if (!companyId) {
+                    e.preventDefault();
+                    alert('@(isRTL ? "الرجاء اختيار الشركة المصنعة" : "Please select a manufacturer")');
+                    return false;
+                }
+                return true;
+            });
+            
+            // إعادة تحميل قائمة الشركات إذا تم إضافة شركة جديدة
+            window.addEventListener('message', function(e) {
+                if (e.data === 'companyAdded') {
+                    location.reload();
+                }
+            });
+        });
+    </script>
+}

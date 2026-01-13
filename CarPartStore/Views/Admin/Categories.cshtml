@@ -1,0 +1,240 @@
+﻿@model IEnumerable<CarPartsStore.Models.Category>
+
+@{
+    ViewData["Title"] = "إدارة الفئات";
+    Layout = "_AdminLayout";
+}
+@Html.AntiForgeryToken()
+
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="fas fa-list-alt text-primary me-2"></i>إدارة الفئات
+            </h2>
+            <p class="text-muted mb-0">إدارة جميع فئات المنتجات</p>
+        </div>
+        <a asp-action="AddCategory" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>إضافة فئة جديدة
+        </a>
+    </div>
+
+    <!-- رسائل التغذية الراجعة -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- جدول الفئات -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th width="60">#</th>
+                            <th>الاسم العربي</th>
+                            <th>الاسم الإنجليزي</th>
+                            <th width="120">عدد المنتجات</th>
+                            <th width="150">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int counter = 1;
+                        }
+                        @foreach (var category in Model)
+                        {
+                            <tr id="category-row-@category.Id">
+                                <td>@counter</td>
+                                <td>
+                                    <strong>@category.NameAr</strong>
+                                </td>
+                                <td>@category.NameEn</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-box me-1"></i>
+                                        @category.Products.Count
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="EditCategory" asp-route-id="@category.Id" 
+                                           class="btn btn-outline-primary" title="تعديل">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger delete-btn" 
+                                                data-id="@category.Id" 
+                                                data-name="@category.NameAr"
+                                                data-type="category"
+                                                data-products="@category.Products.Count"
+                                                title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            counter++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            console.log('=== فحص النظام ===');
+            console.log('jQuery:', typeof $ !== 'undefined' ? '✅ OK' : '❌ ERROR');
+            console.log('SweetAlert2:', typeof Swal !== 'undefined' ? '✅ OK' : '❌ ERROR');
+            console.log('CSRF Token موجود:', $('input[name="__RequestVerificationToken"]').length > 0);
+            
+            // اختبار AJAX بسيط
+            testAjaxConnection();
+            
+            function testAjaxConnection() {
+                console.log('جاري اختبار الاتصال بالخادم...');
+                
+                $.ajax({
+                    url: '/Admin/Categories', // نفس صفحتنا
+                    type: 'GET',
+                    dataType: 'html',
+                    success: function(data) {
+                        console.log('✅ الاتصال بالخادم ناجح');
+                        console.log('الاستجابة:', data.length, 'حرف');
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('❌ فشل الاتصال بالخادم');
+                        console.error('الحالة:', status);
+                        console.error('الخطأ:', error);
+                        console.error('الكود:', xhr.status);
+                        
+                        if (xhr.status === 401) {
+                            console.error('الخطأ: غير مصرح بالدخول');
+                            alert('يرجى تسجيل الدخول أولاً');
+                            window.location.href = '/Admin/Login';
+                        } else if (xhr.status === 404) {
+                            console.error('الخطأ: الصفحة غير موجودة');
+                        } else if (xhr.status === 500) {
+                            console.error('الخطأ: خطأ في الخادم');
+                        }
+                    }
+                });
+            }
+            
+            // معالجة حذف الفئة
+            $(document).on('click', '.delete-btn[data-type="category"]', function() {
+                var categoryId = $(this).data('id');
+                var categoryName = $(this).data('name');
+                var productsCount = $(this).data('products');
+                
+                console.log('=== محاولة حذف الفئة ===');
+                console.log('ID:', categoryId);
+                console.log('الاسم:', categoryName);
+                console.log('المنتجات:', productsCount);
+                
+                // التحقق من وجود منتجات
+                if (productsCount > 0) {
+                    alert(`لا يمكن حذف الفئة "${categoryName}" لأنها تحتوي على ${productsCount,categoryId} منتج`);
+                    return;
+                }
+                
+                // تأكيد الحذف
+                if (confirm(`هل أنت متأكد من حذف الفئة "${categoryName}"؟`)) {
+                    deleteCategory(categoryId, categoryName);
+                }
+            });
+            
+            // دالة حذف الفئة - مبسطة
+            function deleteCategory(categoryId, categoryName) {
+                console.log('=== بدء عملية الحذف ===');
+                
+                // الحصول على CSRF Token
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                console.log('CSRF Token:', token ? 'موجود' : 'مفقود');
+                
+                // إظهار رسالة تحميل بسيطة
+                var loadingDiv = document.createElement('div');
+                loadingDiv.innerHTML = '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border:1px solid #ccc;border-radius:5px;z-index:9999"><i class="fas fa-spinner fa-spin"></i> جاري الحذف...</div>';
+                document.body.appendChild(loadingDiv);
+                
+                // إرسال طلب AJAX
+                $.ajax({
+                    url: '/Admin/DeleteCategory',
+                    type: 'POST',
+                    data: {
+                        id: categoryId,
+                        __RequestVerificationToken: token
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log('✅ استجابة السيرفر:', response);
+                        
+                        // إزالة رسالة التحميل
+                        document.body.removeChild(loadingDiv);
+                        
+                        if (response.success) {
+                            // إزالة الصف من الجدول
+                            var row = $('#category-row-' + categoryId);
+                            if (row.length) {
+                                row.remove();
+                                console.log('✅ تم إزالة الصف من الجدول');
+                                
+                                // تحديث أرقام الصفوف
+                                updateRowNumbers();
+                            }
+                            
+                            alert(response.message);
+                        } else {
+                            alert('خطأ: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('❌ خطأ AJAX');
+                        console.error('الحالة:', status);
+                        console.error('الخطأ:', error);
+                        console.error('الكود:', xhr.status);
+                        console.error('الاستجابة:', xhr.responseText);
+                        
+                        // إزالة رسالة التحميل
+                        document.body.removeChild(loadingDiv);
+                        
+                        // عرض تفاصيل الخطأ
+                        var errorMsg = 'حدث خطأ أثناء الاتصال بالخادم\n';
+                        errorMsg += 'الكود: ' + xhr.status + '\n';
+                        
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg += 'التفاصيل: ' + xhr.responseJSON.message;
+                        } else if (xhr.responseText) {
+                            errorMsg += 'التفاصيل: ' + xhr.responseText.substring(0, 100);
+                        }
+                        
+                        alert(errorMsg);
+                    }
+                });
+            }
+            
+            // دالة تحديث أرقام الصفوف
+            function updateRowNumbers() {
+                $('table tbody tr').each(function(index) {
+                    $(this).find('td:first').text(index + 1);
+                });
+            }
+        });
+    </script>
+}}

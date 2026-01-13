@@ -1,0 +1,1229 @@
+﻿@using CarPartsStore.Models
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "متجر قطع غيار السيارات";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var categories = ViewBag.Categories as List<Category>;
+        var settings = ViewBag.Settings as Settings; // تأكد من إضافة هذا السطر
+
+}
+
+
+<div class="container-fluid py-3">
+    <!-- Page Header -->
+    <!-- Hero Banner مع صورة خلفية -->
+  <!-- Hero Banner مع صورة خلفية -->
+<div class="row mb-2 mb-md-3">
+    <div class="col-12">
+        <div class="hero-with-background" 
+             style="background: linear-gradient(rgba(45, 48, 71, 0.9), rgba(45, 48, 71, 0.8)),
+                    url('/images/Car.jpg')
+                    center center / auto 100% no-repeat;
+                    border-bottom: 2px solid var(--primary-color);
+                    border-radius: 0 0 15px 15px;
+                    padding: 1rem 1.5rem;
+                    min-height: 140px;
+                    position: relative;
+                    overflow: hidden;">
+
+            <!-- المحتوى فوق الصورة -->
+            <div class="position-relative z-2 h-100">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start h-100">
+                    <!-- النص فقط -->
+                    <div class="hero-content">
+                        <h2 class="hero-title text-white mb-1">
+                            <i class="fas fa-car me-2" style="color: var(--primary-color);"></i>
+                            @(isRTL ? "قطع غيار السيارات" : "Car Parts Store")
+                        </h2>
+                        
+                        <p class="text-light mb-2 d-none d-md-block" style="font-size: 0.9rem; opacity: 0.95;">
+                            <i class="fas fa-check-circle me-1 text-success"></i>
+                            @(isRTL ? "جودة عالية - أسعار منافسة - توصيل سريع" : "High Quality - Competitive Prices - Fast Delivery")
+                        </p>
+                    </div>
+                    
+                    <!-- الأزرار الجانبية -->
+                   <div class="mt-3 mt-md-0 d-flex gap-2 align-items-center">
+    <!-- زر عرض خاص -->
+    <button class="btn btn-gradient special-offer-btn" onclick="showSpecialOffers()">
+    <i class="fas fa-percentage"></i>
+    <span>@(isRTL ? "عرض خاص" : "Special Offers")</span>
+</button>
+
+<script>
+    function showSpecialOffers() {
+        window.location.href = '/Offers'; // رابط صفحة العروض للزوار
+    }
+</script>
+
+
+    <!-- زر الفلترة -->
+    <button class="btn btn-gradient"
+            onclick="openMenu()">
+        <i class="fas fa-filter"></i>
+        @(isRTL ? "فلتر" : "Filter")
+    </button>
+
+     <button class="btn btn-gradient" 
+            onclick="scrollToProducts()">
+        <i class="fas fa-shopping-cart"></i>
+        @(isRTL ? "تسوق الآن" : "Shop Now")
+    </button>
+    
+</div>
+                </div>
+            </div>
+            
+            <!-- طبقة تظليل إضافية للأسفل -->
+            <div class="position-absolute bottom-0 start-0 w-100" 
+                 style="height: 20px; 
+                        background: linear-gradient(to top, rgba(0,0,0,0.1), transparent);
+                        pointer-events: none;">
+            </div>
+        </div>
+    </div>
+</div>  
+    <!-- البحث التلقائي في الصفحة الحالية -->
+    <div class="container-fluid mb-3">
+        <div class="search-container-rtl">
+            <div class="search-wrapper">
+                <div class="search-input-group">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           class="form-control search-input" 
+                           id="pageLiveSearch"
+                           placeholder="@(isRTL ? "ابحث في هذه الصفحة..." : "Search on this page...")"
+                           autocomplete="off">
+                    <button class="btn btn-clear-search" id="clearPageSearch" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <!-- شريط النتائج السريعة -->
+                <div class="search-status-bar d-none" id="searchStatusBar">
+                    <div class="status-content">
+                        <i class="fas fa-filter"></i>
+                        <span id="resultsCount">0</span>
+                        <span>@(isRTL ? "نتيجة" : "results")</span>
+                        <span class="search-term-display">
+                            "<span id="currentSearchTerm"></span>"
+                        </span>
+                        <button class="btn btn-sm btn-link text-danger p-0 ms-2" id="resetSearch">
+                            @(isRTL ? "إعادة تعيين" : "Reset")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- رسالة لا توجد نتائج (مخفية افتراضيًا) -->
+    <div class="no-results-message d-none" id="noResultsMessage">
+        <div class="empty-state text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h5 class="mb-2">@(isRTL ? "لا توجد نتائج" : "No results found")</h5>
+            <p class="text-muted mb-4">@(isRTL ? "لم نتمكن من العثور على قطع غيار تطابق بحثك." : "We couldn't find any parts matching your search.")</p>
+            <div class="suggestions">
+                <p class="small text-muted mb-2">@(isRTL ? "جرب:" : "Try:")</p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <button class="btn btn-outline-secondary btn-sm suggestion-tag" data-term="فرامل">
+                        <i class="fas fa-braille"></i>
+                        @(isRTL ? "فرامل" : "Brakes")
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm suggestion-tag" data-term="فلتر">
+                        <i class="fas fa-filter"></i>
+                        @(isRTL ? "فلتر" : "Filter")
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm suggestion-tag" data-term="محرك">
+                        <i class="fas fa-cog"></i>
+                        @(isRTL ? "محرك" : "Engine")
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm suggestion-tag" data-term="بطارية">
+                        <i class="fas fa-battery-full"></i>
+                        @(isRTL ? "بطارية" : "Battery")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products Grid - Small Version -->
+    <div id="productsContainer" class="py-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state small-empty-state text-center py-3">
+                <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
+                <h5 class="mb-1">@(isRTL ? "لا توجد منتجات" : "No products found")</h5>
+                <p class="text-muted small mb-3">@(isRTL ? "جاري تحميل المزيد من المنتجات قريباً" : "More products will be added soon")</p>
+                <a href="/" class="btn btn-red btn-sm">
+                    <i class="fas fa-home me-1"></i>
+                    @(isRTL ? "العودة للرئيسية" : "Back to Home")
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- شبكة منتجات مضغوطة -->
+            <div class="products-grid-small" id="productsGrid">
+                @foreach (var product in Model)
+                {
+ <!-- معلومات المنتج المضغوطة -->
+<div class="product-info-small p-2">
+    <!-- العنوان مع أيقونة العين -->
+    <div class="d-flex justify-content-between align-items-start mb-1">
+        <div class="flex-grow-1 me-2" style="min-width: 0;">
+            <div class="product-title-wrapper">
+                <h6 class="product-title-small mb-0 text-break"
+                    style="word-wrap: break-word; 
+                           line-height: 1.3; 
+                           font-size: 0.85rem;
+                           max-height: 2.6em;
+                           overflow: hidden;
+                           display: -webkit-box;
+                           -webkit-line-clamp: 2;
+                           -webkit-box-orient: vertical;">
+                    @{
+                        var name = isRTL ? product.NameAr : product.NameEn;
+                        @name
+                    }
+                </h6>
+            </div>
+        </div>
+        
+        <button class="btn btn-eye p-0 ms-1 flex-shrink-0"
+                data-id="@product.Id"
+                data-name="@(isRTL ? product.NameAr : product.NameEn)"
+                data-part="@product.PartNumber"
+                data-category="@(isRTL ? product.Category?.NameAr : product.Category?.NameEn)"
+                data-description="@(isRTL ? product.DescriptionAr : product.DescriptionEn)"
+                data-image="@product.ImageUrl"
+                onclick="showProductDetails(this)"
+                title="@(isRTL ? "عرض تفاصيل المنتج" : "View Product Details")">
+            <i class="fas fa-eye text-muted"></i>
+        </button>
+    </div>
+    
+    <!-- رقم القطعة -->
+    <div class="product-part-small mb-2">
+        <small class="text-muted">
+            <i class="fas fa-hashtag fa-xs me-1"></i>
+            <strong style="font-size: 0.7rem;">@product.PartNumber</strong>
+        </small>
+    </div>
+    
+    <!-- التصنيف فقط -->
+    <div class="mb-2">
+        @if (product.Category != null)
+        {
+            <span class="badge bg-dark text-light border border-red py-1 px-2" 
+                  style="font-size: 0.65rem; white-space: nowrap;">
+                <i class="fas fa-tag fa-xs me-1"></i>
+                @{
+                    var categoryName = isRTL ? product.Category.NameAr : product.Category.NameEn;
+                    if (categoryName.Length > 12)
+                    {
+                        categoryName = categoryName.Substring(0, 10) + "..";
+                    }
+                    @categoryName
+                }
+            </span>
+        }
+    </div>
+    
+    <!-- أزرار سريعة -->
+    <div class="quick-actions d-flex gap-1" style="min-width: 0;">
+        <!-- عداد كمية صغير -->
+        <div class="quantity-counter-small d-flex align-items-center bg-light rounded-pill px-2 py-1 flex-shrink-0">
+            <button class="quantity-btn-small btn-decrease p-0 border-0 bg-transparent">
+                <i class="fas fa-minus fa-xs"></i>
+            </button>
+            <input type="number" 
+                   class="quantity-input-small border-0 text-center bg-transparent" 
+                   value="1" 
+                   min="1" 
+                   data-product-id="@product.Id"
+                   style="width: 30px; font-size: 0.75rem;">
+            <button class="quantity-btn-small btn-increase p-0 border-0 bg-transparent">
+                <i class="fas fa-plus fa-xs"></i>
+            </button>
+        </div>
+        
+        <!-- زر الإضافة للسلة -->
+        <button class="btn btn-add-to-cart-small flex-grow-1 flex-shrink-0" 
+                onclick="addToCart(@product.Id)"
+                title="@(isRTL ? "أضف للسلة" : "Add to Cart")"
+                style="min-width: 40px;">
+            <i class="fas fa-cart-plus"></i>
+        </button>
+    </div>
+</div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- ترقيم الصفحات الصغير -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="pagination-small mt-3">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center pagination-sm mb-0">
+                    @if (ViewBag.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="?page=@(ViewBag.CurrentPage - 1)&categoryId=@ViewBag.SelectedCategoryId">
+                                <i class="fas fa-chevron-@(isRTL ? "right" : "left")"></i>
+                            </a>
+                        </li>
+                    }
+                    
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="?page=@i&categoryId=@ViewBag.SelectedCategoryId">
+                                @i
+                            </a>
+                        </li>
+                    }
+                    
+                    @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="?page=@(ViewBag.CurrentPage + 1)&categoryId=@ViewBag.SelectedCategoryId">
+                                <i class="fas fa-chevron-@(isRTL ? "left" : "right")"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
+    
+    <!-- Pagination -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link bg-dark text-light border-red" 
+                           href="?page=@i&categoryId=@ViewBag.SelectedCategoryId">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+    <!-- Product Details Modal -->
+<div class="modal fade" id="productDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalProductName"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+
+                    <!-- صورة المنتج -->
+                    <div class="col-md-4 text-center">
+                        <img id="modalProductImage"
+                             src="/images/no-image.png"
+                             class="img-fluid rounded border"
+                             alt="Product Image">
+                    </div>
+
+                    <!-- تفاصيل المنتج -->
+                    <div class="col-md-8">
+                        <p class="mb-2">
+                            <strong>@(isRTL ? "رقم القطعة:" : "Part Number:")</strong>
+                            <span id="modalPartNumber"></span>
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>@(isRTL ? "التصنيف:" : "Category:")</strong>
+                            <span id="modalCategory"></span>
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>@(isRTL ? "الوصف:" : "Description:")</strong>
+                        </p>
+                        <p id="modalDescription" class="text-muted"></p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    @(isRTL ? "إغلاق" : "Close")
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Menu Overlay -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+<!-- Mobile Menu Sidebar -->
+<div class="mobile-menu" id="mobileMenu">
+    <!-- Menu Header -->
+    <div class="menu-header">
+        <h3 class="menu-title">
+            <i class="fas fa-bars"></i>
+            @(isRTL ? "القائمة السريعة" : "Quick Menu")
+        </h3>
+        <button class="btn menu-close-btn" onclick="closeMenu()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Menu Content -->
+    <div class="menu-content">
+        <!-- جميع المنتجات -->
+        <div class="menu-section" style="--section-index: 1;">
+            <div class="section-title">
+                <i class="fas fa-boxes"></i>
+                @(isRTL ? "جميع المنتجات" : "All Products")
+            </div>
+            <a href="/" class="menu-action-btn @(ViewBag.SelectedCompanyId == null && ViewBag.SelectedCarModelId == null ? "active" : "")" onclick="closeMenu()">
+                <i class="fas fa-layer-group"></i>
+                <span class="menu-action-text">@(isRTL ? "عرض جميع المنتجات" : "Show All Products")</span>
+                <span class="menu-action-badge">@Model.Count()</span>
+            </a>
+        </div>
+        
+        <!-- الشركات -->
+        <div class="menu-section" style="--section-index: 2;">
+            <div class="section-title">
+                <i class="fas fa-industry"></i>
+                @(isRTL ? "الشركات" : "Companies")
+            </div>
+            <div class="menu-categories" id="companiesList">
+                 <a href="?categoryId=0" 
+                   class="menu-category-item @(ViewBag.SelectedCategoryId == 0 ? "active" : "")" 
+                   onclick="closeMenu()">
+                    <i class="fas fa-layer-group menu-category-icon"></i>
+                    <span class="menu-category-name">@(isRTL ? "الكل" : "All")</span>
+                    <span class="menu-category-count">@Model.Count()</span>
+                </a>
+                @if (ViewBag.Companies != null && ViewBag.Companies.Count > 0)
+                {
+                    foreach (var company in ViewBag.Companies)
+                    {
+                        var companyProductCount = Model.Count(p => p.CarModel != null && p.CarModel.CompanyId == company.Id);
+                        if (companyProductCount > 0)
+                        {
+                            <a href="javascript:void(0)" 
+                               class="menu-category-item company-item @(ViewBag.SelectedCompanyId == company.Id ? "active" : "")"
+                               data-company-id="@company.Id"
+                               onclick="loadCarModels(@company.Id, '@(isRTL ? company.NameAr : company.NameEn)')">
+                                <i class="fas fa-car menu-category-icon"></i>
+                                <span class="menu-category-name">
+                                    @if (isRTL)
+                                    {
+                                        @company.NameAr
+                                    }
+                                    else
+                                    {
+                                        @company.NameEn
+                                    }
+                                </span>
+                                <span class="menu-category-count">@companyProductCount</span>
+                            </a>
+                        }
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-2">
+                        <p class="text-white-50 small mb-0">
+                            <i class="fas fa-info-circle me-1"></i>
+                            @(isRTL ? "لا توجد شركات حالياً" : "No companies available")
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <!-- موديلات السيارات (مخفية في البداية) -->
+        <div class="menu-section" id="carModelsSection" style="--section-index: 3; display: none;">
+            <div class="section-title">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-car-alt"></i>
+                    <span id="companyNameTitle" class="ms-2">@(isRTL ? "موديلات السيارات" : "Car Models")</span>
+                    <button class="btn btn-sm btn-back ms-auto p-0" onclick="backToCompanies()" 
+                            style="background: transparent; border: none; color: var(--primary-color);">
+                        <i class="fas fa-arrow-left"></i>
+                        <span class="ms-1">@(isRTL ? "رجوع" : "Back")</span>
+                    </button>
+                </div>
+            </div>
+            <div class="menu-categories" id="carModelsList">
+                <!-- سيتم تحميل الموديلات هنا جافاسكريبت -->
+            </div>
+        </div>
+        
+        <!-- التصنيفات -->
+        <div class="menu-section" style="--section-index: 4;">
+            <div class="section-title">
+                <i class="fas fa-tags"></i>
+                @(isRTL ? "التصنيفات" : "Categories")
+            </div>
+            <div class="menu-categories">
+                <a href="?categoryId=0" 
+                   class="menu-category-item @(ViewBag.SelectedCategoryId == 0 ? "active" : "")" 
+                   onclick="closeMenu()">
+                    <i class="fas fa-layer-group menu-category-icon"></i>
+                    <span class="menu-category-name">@(isRTL ? "الكل" : "All")</span>
+                    <span class="menu-category-count">@Model.Count()</span>
+                </a>
+                
+                @if (categories != null && categories.Any())
+                {
+                    foreach (var category in categories)
+                    {
+                        var categoryProductCount = Model.Count(p => p.CategoryId == category.Id);
+                        if (categoryProductCount > 0)
+                        {
+                            <button type="button"
+        class="menu-category-item category-filter @(ViewBag.SelectedCategoryId == category.Id ? "active" : "")"
+        data-category-id="@category.Id"
+        onclick="filterByCategory(@category.Id, this)">
+    <i class="fas fa-tag menu-category-icon"></i>
+    <span class="menu-category-name">@category.NameAr</span>
+    <span class="menu-category-count">@categoryProductCount</span>
+</button>
+                        }
+                    }
+                }
+            </div>
+        </div>
+        
+        <!-- إجراءات سريعة -->
+        <div class="menu-section" style="--section-index: 5;">
+            <div class="section-title">
+                <i class="fas fa-bolt"></i>
+                @(isRTL ? "إجراءات سريعة" : "Quick Actions")
+            </div>
+            <div class="menu-actions">
+                <a href="javascript:void(0)" class="menu-action-btn" onclick="scrollToProducts(); closeMenu();">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="menu-action-text">@(isRTL ? "تصفح المنتجات" : "Browse Products")</span>
+                    <i class="fas fa-arrow-down ms-auto"></i>
+                </a>
+                
+                <a href="/Cart" class="menu-action-btn" onclick="closeMenu()">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span class="menu-action-text">@(isRTL ? "عرض السلة" : "View Cart")</span>
+                    <span class="menu-action-badge cart-badge-menu">0</span>
+                </a>
+                
+                <a href="javascript:void(0)" class="menu-action-btn" onclick="focusSearch(); closeMenu();">
+                    <i class="fas fa-search"></i>
+                    <span class="menu-action-text">@(isRTL ? "بحث متقدم" : "Advanced Search")</span>
+                    <i class="fas fa-external-link-alt ms-auto"></i>
+                </a>
+            </div>
+        </div>
+        
+ <!-- معلومات المتجر -->
+<div class="menu-section" style="--section-index: 6;">
+    <div class="section-title">
+        <i class="fas fa-store"></i>
+        @(isRTL ? "معلومات المتجر" : "Store Info")
+    </div>
+    
+    <div class="menu-actions">
+        <!-- واتساب -->
+        @if (settings != null && !string.IsNullOrEmpty(settings.WhatsAppNumber))
+        {
+            <a href="https://wa.me/@settings.WhatsAppNumber" target="_blank" class="menu-action-btn" onclick="closeMenu()">
+                <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                <span class="menu-action-text">واتساب</span>
+            </a>
+        }
+        
+        <!-- البريد الإلكتروني -->
+        @if (settings != null && !string.IsNullOrEmpty(settings.StoreEmail))
+        {
+            <a href="mailto:@settings.StoreEmail" class="menu-action-btn" onclick="closeMenu()">
+                <i class="fas fa-envelope"></i>
+                <span class="menu-action-text">البريد الإلكتروني</span>
+            </a>
+        }
+        
+        <!-- العنوان -->
+        @if (settings != null && !string.IsNullOrEmpty(settings.StoreAddress))
+        {
+            <div class="menu-action-btn store-address" 
+                 style="cursor: default; 
+                        background: rgba(255,255,255,0.05); 
+                        border-left: 3px solid var(--primary-color);
+                        padding: 10px 15px;">
+                <i class="fas fa-map-marker-alt" style="color: #4ECDC4;"></i>
+                <span class="menu-action-text" style="font-size: 0.85rem; line-height: 1.4;">
+                    @settings.StoreAddress
+                </span>
+            </div>
+        }
+    </div>
+</div>
+    </div>
+
+    <!-- Menu Footer -->
+    <div class="menu-footer">
+        <p class="menu-footer-text">
+            <i class="fas fa-car me-1"></i>
+            @(isRTL ? "متجر قطع غيار السيارات" : "Car Parts Store")
+        </p>
+        <small class="menu-footer-text text-muted">
+            <i class="far fa-copyright"></i>
+            @DateTime.Now.Year
+        </small>
+    </div>
+</div>
+    </div>
+
+   
+</div>
+
+@section Scripts {
+    <script>
+        // دوال المينيو الأساسية مع دعم RTL/LTR
+        function openMenu() {
+            console.log('فتح القائمة');
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('menuOverlay');
+            
+            // فتح المينيو حسب اتجاه اللغة
+            if (document.dir === 'rtl') {
+                menu.style.right = '0';
+            } else {
+                menu.style.left = '0';
+            }
+            
+            overlay.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // تحديث عداد السلة
+            updateCartCountInMenu();
+            
+            // تشغيل الأنيميشن للأقسام
+            setTimeout(() => {
+                const sections = document.querySelectorAll('.menu-section');
+                sections.forEach((section, index) => {
+                    section.style.animationDelay = `${index * 0.1}s`;
+                    section.style.opacity = '1';
+                });
+            }, 100);
+        }
+
+        function closeMenu() {
+            console.log('إغلاق القائمة');
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('menuOverlay');
+            
+            // إغلاق المينيو حسب اتجاه اللغة
+            if (document.dir === 'rtl') {
+                menu.style.right = '-320px';
+            } else {
+                menu.style.left = '-320px';
+            }
+            
+            overlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            // إعادة تعيين الأنيميشن
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(section => {
+                section.style.opacity = '0';
+            });
+        }
+
+        // تحديث عدد المنتجات في السلة في المينيو
+        function updateCartCountInMenu() {
+            $.get('/Cart/GetCartCount', function(data) {
+                const count = data.count || 0;
+                $('.cart-badge-menu').text(count);
+                
+                // تأثير عند تحديث العداد
+                const cartBadge = document.querySelector('.cart-badge-menu');
+                if (cartBadge && count > 0) {
+                    cartBadge.style.animation = 'none';
+                    setTimeout(() => {
+                        cartBadge.style.animation = 'pulse 0.5s';
+                    }, 10);
+                }
+            }).fail(function() {
+                $('.cart-badge-menu').text('0');
+            });
+        }
+
+        // إغلاق المينيو عند الضغط على ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const overlay = document.getElementById('menuOverlay');
+                if (overlay.style.display === 'block') {
+                    closeMenu();
+                }
+            }
+        });
+
+        // إغلاق المينيو عند تغيير حجم الشاشة
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                const overlay = document.getElementById('menuOverlay');
+                if (overlay.style.display === 'block') {
+                    closeMenu();
+                }
+            }
+        });
+
+        // منع إغلاق المينيو عند النقر داخله
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenu) {
+            mobileMenu.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+
+        // تركيز على حقل البحث
+        function focusSearch() {
+            setTimeout(() => {
+                const searchInput = document.getElementById('pageLiveSearch');
+                if (searchInput) {
+                    searchInput.focus();
+                    searchInput.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                }
+            }, 300);
+        }
+
+        // دوال زيادة ونقصان الكمية - الحل الصحيح
+        function handleQuantityIncrease(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const button = event.currentTarget;
+            const input = button.parentElement.querySelector('.quantity-input-small');
+            let value = parseInt(input.value) || 1;
+            input.value = value + 1;
+            
+            console.log('زيادة الكمية إلى:', input.value);
+        }
+
+        function handleQuantityDecrease(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const button = event.currentTarget;
+            const input = button.parentElement.querySelector('.quantity-input-small');
+            let value = parseInt(input.value) || 1;
+            if (value > 1) {
+                input.value = value - 1;
+            }
+            
+            console.log('نقصان الكمية إلى:', input.value);
+        }
+
+        // البحث التلقائي في الصفحة الحالية
+        $(document).ready(function() {
+            console.log('تحميل البحث التلقائي...');
+            
+            // تهيئة المينيو عند التحميل
+            const menu = document.getElementById('mobileMenu');
+            if (document.dir === 'rtl') {
+                menu.style.right = '-320px';
+            } else {
+                menu.style.left = '-320px';
+            }
+            
+            // إضافة تأثيرات hover للكاتيجوري
+            $('.category-box, .menu-category-item').hover(
+                function() {
+                    $(this).css('transform', 'translateY(-3px)');
+                },
+                function() {
+                    $(this).css('transform', 'translateY(0)');
+                }
+            );
+            
+            // تحديث عداد السلة في المينيو عند التحميل
+            updateCartCountInMenu();
+            
+            // البحث البسيط - الحل السريع
+            $('#pageLiveSearch').on('input', function() {
+                const searchTerm = $(this).val().trim().toLowerCase();
+                console.log('البحث عن:', searchTerm);
+                
+                // إظهار/إخفاء زر المسح
+                $('#clearPageSearch').toggle(searchTerm.length > 0);
+                
+                if (searchTerm.length === 0) {
+                    // إظهار جميع المنتجات
+                    $('.product-info-small').show();
+                    $('.pagination-small, .pagination').show();
+                    $('#searchStatusBar').addClass('d-none');
+                    $('#noResultsMessage').addClass('d-none');
+                    $('#productsGrid').removeClass('d-none');
+                    return;
+                }
+                
+                // إظهار حالة البحث
+                $('#searchStatusBar').removeClass('d-none');
+                $('#currentSearchTerm').text(searchTerm);
+                
+                let foundCount = 0;
+                
+                // البحث في كل منتج
+                $('.product-info-small').each(function() {
+                    const $product = $(this);
+                    const text = $product.text().toLowerCase();
+                    
+                    if (text.includes(searchTerm)) {
+                        $product.show();
+                        foundCount++;
+                    } else {
+                        $product.hide();
+                    }
+                });
+                
+                // تحديث عدد النتائج
+                $('#resultsCount').text(foundCount);
+                
+                // التعامل مع عدم وجود نتائج
+                if (foundCount === 0) {
+                    $('#noResultsMessage').removeClass('d-none');
+                    $('#productsGrid').addClass('d-none');
+                } else {
+                    $('#noResultsMessage').addClass('d-none');
+                    $('#productsGrid').removeClass('d-none');
+                }
+                
+                // إخفاء الترقيم أثناء البحث
+                $('.pagination-small, .pagination').hide();
+            });
+            
+            // زر مسح البحث
+            $('#clearPageSearch').click(function() {
+                $('#pageLiveSearch').val('').focus();
+                $(this).hide();
+                $('.product-info-small').show();
+                $('.pagination-small, .pagination').show();
+                $('#searchStatusBar').addClass('d-none');
+                $('#noResultsMessage').addClass('d-none');
+                $('#productsGrid').removeClass('d-none');
+            });
+            
+            // زر إعادة التعيين
+            $('#resetSearch').click(function() {
+                $('#pageLiveSearch').val('');
+                $('#clearPageSearch').hide();
+                $('.product-info-small').show();
+                $('.pagination-small, .pagination').show();
+                $('#searchStatusBar').addClass('d-none');
+                $('#noResultsMessage').addClass('d-none');
+                $('#productsGrid').removeClass('d-none');
+            });
+            
+            // اقتراحات البحث
+            $('.suggestion-tag').click(function() {
+                const term = $(this).data('term');
+                $('#pageLiveSearch').val(term).focus();
+                $('#clearPageSearch').show();
+                $('#pageLiveSearch').trigger('input');
+            });
+            
+            // البحث عند Enter
+            $('#pageLiveSearch').on('keypress', function(e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $(this).trigger('input');
+                }
+            });
+            
+            // إضافة data-category-id للمنتجات
+            @foreach (var product in Model)
+            {
+                <text>
+                $('.product-info-small:has([data-id="@product.Id"])').attr('data-category-id', '@product.CategoryId');
+                </text>
+            }
+            
+            // طريقة صحيحة لإضافة event listener لأزرار زيادة/نقصان الكمية
+            $(document).on('click', '.btn-increase', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const input = $(this).siblings('.quantity-input-small');
+                let value = parseInt(input.val()) || 1;
+                input.val(value + 1);
+                
+                console.log('زيادة الكمية - الناتج:', input.val());
+            });
+            
+            $(document).on('click', '.btn-decrease', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const input = $(this).siblings('.quantity-input-small');
+                let value = parseInt(input.val()) || 1;
+                if (value > 1) {
+                    input.val(value - 1);
+                }
+                
+                console.log('نقصان الكمية - الناتج:', input.val());
+            });
+            
+            // طريقة بديلة باستخدام Vanilla JavaScript لمنع التكرار
+            document.addEventListener('click', function(e) {
+                // زيادة الكمية
+                if (e.target.closest('.btn-increase')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const button = e.target.closest('.btn-increase');
+                    const counter = button.closest('.quantity-counter-small');
+                    const input = counter.querySelector('.quantity-input-small');
+                    
+                    let value = parseInt(input.value) || 1;
+                    input.value = value + 1;
+                    
+                    console.log('Vanilla JS - زيادة إلى:', input.value);
+                }
+                
+                // نقصان الكمية
+                if (e.target.closest('.btn-decrease')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const button = e.target.closest('.btn-decrease');
+                    const counter = button.closest('.quantity-counter-small');
+                    const input = counter.querySelector('.quantity-input-small');
+                    
+                    let value = parseInt(input.value) || 1;
+                    if (value > 1) {
+                        input.value = value - 1;
+                    }
+                    
+                    console.log('Vanilla JS - نقصان إلى:', input.value);
+                }
+            }, true); // استخدام capture phase لمنع التكرار
+            
+            // منع إغلاق الاسم عند النقر على أيقونة العين
+            $(document).on('click', '.btn-eye', function(e) {
+                e.stopPropagation();
+            });
+            
+            console.log('البحث التلقائي ووظيفة الاسم جاهزة!');
+        });
+        
+        // نسخ رقم القطعة
+        function copyPartNumber(partNumber) {
+            navigator.clipboard.writeText(partNumber).then(function() {
+                showToast('تم نسخ رقم القطعة: ' + partNumber, 'success');
+            }).catch(function() {
+                showToast('تعذر نسخ رقم القطعة', 'error');
+            });
+        }
+        
+        // التمرير إلى المنتجات
+        function scrollToProducts() {
+            $('html, body').animate({
+                scrollTop: $('#productsContainer').offset().top - 80
+            }, 500);
+        }
+        
+        // إضافة منتج للسلة - محدث
+        // إضافة منتج للسلة - محدث مع دعم اللغتين
+function addToCart(productId) {
+    const quantityInput = $(`.quantity-input-small[data-product-id="${productId}"]`);
+    let quantity = parseInt(quantityInput.val()) || 1;
+
+    if (quantity < 1) quantity = 1;
+
+    console.log('إضافة إلى السلة - المنتج:', productId, 'الكمية:', quantity);
+
+    $.ajax({
+        url: '/Cart/AddToCart',
+        method: 'POST',
+        data: {
+            productId: productId,
+            quantity: quantity
+        },
+        success: function (response) {
+            console.log('استجابة السلة:', response);
+            if (response.success) {
+                // تحديد اللغة الحالية
+                const isArabic = document.dir === 'rtl';
+                
+                // الرسائل باللغتين
+                const messages = {
+                    ar: `تمت إضافة ${quantity} منتج إلى السلة`,
+                    en: `${quantity} item(s) added to cart`
+                };
+                
+                // عرض الرسالة المناسبة
+                const message = isArabic ? messages.ar : messages.en;
+                showToast(message, 'success');
+                
+                updateCartCount();
+                updateCartCountInMenu();
+                
+                // تغيير لون زر الإضافة مؤقتاً
+                const button = quantityInput.closest('.quick-actions')
+                    .find('.btn-add-to-cart-small');
+                button.html('<i class="fas fa-check"></i>');
+                button.css('background', 'var(--success-color)');
+                quantityInput.val(1);
+
+                setTimeout(() => {
+                    button.html('<i class="fas fa-cart-plus"></i>');
+                    button.css('background', 'linear-gradient(135deg, var(--primary-color), #FF8B5C)');
+                }, 1500);
+            } else {
+                // رسالة الخطأ باللغتين
+                const errorMessages = {
+                    ar: response.message || 'حدث خطأ أثناء الإضافة',
+                    en: response.message || 'Error adding to cart'
+                };
+                const isArabic = document.dir === 'rtl';
+                const errorMessage = isArabic ? errorMessages.ar : errorMessages.en;
+                showToast(errorMessage, 'error');
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error('خطأ في السلة:', error);
+            const errorMessages = {
+                ar: 'حدث خطأ في الاتصال بالخادم',
+                en: 'Server connection error'
+            };
+            const isArabic = document.dir === 'rtl';
+            const errorMessage = isArabic ? errorMessages.ar : errorMessages.en;
+            showToast(errorMessage, 'error');
+        }
+    });
+}
+        
+        // دالة تحديث عداد السلة
+        function updateCartCount() {
+            $.get('/Cart/GetCartCount', function (data) {
+                const count = data.count || 0;
+                console.log('تحديث عداد السلة:', count);
+                $('.cart-badge').text(count);
+                
+                // تأثير عند تحديث العداد
+                const cartBadge = document.querySelector('.cart-badge');
+                if (cartBadge) {
+                    cartBadge.style.animation = 'none';
+                    setTimeout(() => {
+                        cartBadge.style.animation = 'pulse 0.5s';
+                    }, 10);
+                }
+            }).fail(function () {
+                console.log('فشل في تحديث عداد السلة');
+                $('.cart-badge').text('0');
+            });
+        }
+        
+        // تأثيرات إضافة المنتج للسلة
+        $(document).on('click', '.btn-add-to-cart', function(e) {
+            const productCard = $(this).closest('.product-card');
+            const button = $(this);
+            
+            // حفظ النص الأصلي
+            const originalText = button.html();
+            
+            // تغيير النص مؤقتاً
+            button.html('<i class="fas fa-check me-2"></i>@(isRTL ? "تمت الإضافة" : "Added")');
+            button.prop('disabled', true);
+            
+            // تأثير الاهتزاز
+            productCard.addClass('animate__animated animate__shakeX');
+            
+            // تأثير التألق
+            productCard.addClass('glow-effect');
+            
+            setTimeout(() => {
+                productCard.removeClass('animate__animated animate__shakeX');
+                button.html(originalText);
+                button.prop('disabled', false);
+                productCard.removeClass('glow-effect');
+            }, 1500);
+            
+            // تأثير التحليق للسلة
+            const buttonRect = button[0].getBoundingClientRect();
+            const cartRect = $('.cart-icon')[0].getBoundingClientRect();
+            
+            const flyItem = $('<div class="fly-item"><i class="fas fa-shopping-cart text-red"></i></div>');
+            $('body').append(flyItem);
+            
+            flyItem.css({
+                position: 'fixed',
+                top: buttonRect.top + 'px',
+                left: buttonRect.left + 'px',
+                fontSize: '20px',
+                zIndex: 9999,
+                transition: 'all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+            });
+            
+            setTimeout(() => {
+                flyItem.css({
+                    top: cartRect.top + 'px',
+                    left: cartRect.left + 'px',
+                    fontSize: '10px',
+                    opacity: 0
+                });
+            }, 10);
+            
+            setTimeout(() => {
+                flyItem.remove();
+            }, 800);
+        });
+        
+        // تأثير Hover على البطاقات
+        $(document).on('mouseenter', '.product-card', function() {
+            $(this).addClass('red-shadow');
+        });
+        
+        $(document).on('mouseleave', '.product-card', function() {
+            $(this).removeClass('red-shadow');
+        });
+
+        function showProductDetails(button) {
+            const name = $(button).data('name');
+            const part = $(button).data('part');
+            const category = $(button).data('category') || '-';
+            const description = $(button).data('description') || '';
+            const image = $(button).data('image');
+
+            $('#modalProductName').text(name);
+            $('#modalPartNumber').text(part);
+            $('#modalCategory').text(category);
+            $('#modalDescription').text(description);
+
+            if (image) {
+                $('#modalProductImage').attr('src', image);
+            } else {
+                $('#modalProductImage').attr('src', '/images/no-image.png');
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('productDetailsModal'));
+            modal.show();
+        }
+
+        function loadCarModels(companyId, companyName) {
+    console.log('تحميل موديلات الشركة:', companyId, companyName);
+    
+    // تمرير القيم
+    const selectedCarModelId = @(ViewBag.SelectedCarModelId != null ? ViewBag.SelectedCarModelId : 0);
+    const isRTL = @(ViewBag.IsRTL ? "true" : "false");
+    
+    // تحديث العنوان
+    $('#companyNameTitle').text(companyName);
+    
+    // إخفاء قائمة الشركات
+    $('#companiesList').hide();
+    
+    // إظهار قسم الموديلات
+    $('#carModelsSection').show();
+    
+    // إضافة مؤشر التحميل
+    $('#carModelsList').html(`
+        <div class="text-center py-3">
+            <div class="loading-spinner"></div>
+            <p class="text-white mt-2">@(isRTL ? "جاري التحميل..." : "Loading...")</p>
+        </div>
+    `);
+    
+    // جلب الموديلات
+    $.ajax({
+        url: '/Home/GetCarModels',
+        method: 'GET',
+        data: { companyId: companyId },
+        success: function(response) {
+            if (response.success && response.carModels.length > 0) {
+                let html = '';
+                response.carModels.forEach(function(carModel) {
+                    const modelName = isRTL ? carModel.nameAr : carModel.nameEn;
+                    const isActive = selectedCarModelId == carModel.id ? 'active' : '';
+                    
+                    html += `
+                        <a href="?companyId=${companyId}&carModelId=${carModel.id}"
+                           class="menu-category-item car-model-item ${isActive}"
+                           onclick="closeMenu()">
+                            <i class="fas fa-car-alt menu-category-icon"></i>
+                            <span class="menu-category-name">${modelName}</span>
+                            <span class="menu-category-count">${carModel.productCount}</span>
+                        </a>
+                    `;
+                });
+                $('#carModelsList').html(html);
+            } else {
+                $('#carModelsList').html(`
+                    <div class="text-center py-3">
+                        <i class="fas fa-info-circle fa-2x text-muted"></i>
+                        <p class="text-white mt-2">@(isRTL ? "لا توجد موديلات" : "No car models found")</p>
+                    </div>
+                `);
+            }
+        },
+        error: function() {
+            $('#carModelsList').html(`
+                <div class="text-center py-3">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    <p class="text-white mt-2">@(isRTL ? "حدث خطأ في التحميل" : "Error loading data")</p>
+                </div>
+            `);
+        }
+    });
+}
+// إعادة إظهار قائمة الشركات وإخفاء قائمة الموديلات
+// إعادة إظهار قائمة الشركات وإخفاء قائمة الموديلات
+function backToCompanies() {
+    $('#companiesList').fadeIn(200);        // أظهر الشركات
+    $('#carModelsSection').fadeOut(200);    // أخفِ موديلات السيارات
+    $('#companyNameTitle').text('');        // افرغ عنوان الموديلات
+    $('#carModelsList').empty();            // افرغ المحتوى السابق
+}
+let selectedCategoryId = null;
+
+function filterByCategory(categoryId, element) {
+    const sameCategory = selectedCategoryId === categoryId;
+    selectedCategoryId = sameCategory ? null : categoryId; // إلغاء التصفية إذا كان نفسه
+
+    // إزالة/إضافة كلاس active
+    $('.category-filter').removeClass('active');
+    if (!sameCategory) $(element).addClass('active');
+
+    // تصفية المنتجات فقط (لا التصنيفات)
+    $('.product-info-small').each(function () {
+        const productCategory = $(this).data('category-id');
+        const show = selectedCategoryId === null || productCategory == selectedCategoryId;
+        $(this).toggle(show);
+    });
+
+    // رسالة "لا توجد نتائج"
+    const visibleCount = $('.product-info-small:visible').length;
+    $('#noResultsMessage').toggle(visibleCount === 0);
+    $('#productsGrid').toggle(visibleCount > 0);
+
+    // تحديث شريط الحالة
+    $('#searchStatusBar').toggle(selectedCategoryId !== null);
+    $('#currentSearchTerm').text($(element).find('.menu-category-name').text());
+    $('#resultsCount').text(visibleCount);
+
+    // إغلاق المينيو
+    closeMenu();
+}
+    </script>
+}

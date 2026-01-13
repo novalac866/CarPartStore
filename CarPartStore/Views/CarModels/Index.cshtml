@@ -1,0 +1,298 @@
+﻿@model List<CarModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "موديلات السيارات";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    
+    // معالجة آمنة للبيانات
+    var carModels = Model ?? new List<CarModel>();
+    var companies = ViewBag.Companies as List<Company> ?? new List<Company>();
+    var modelsCount = carModels.Count;
+    var companiesCount = companies.Count;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- رسائل التنبيه -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            <!-- رسالة إذا كان هناك مشكلة في البيانات -->
+            @if (carModels.Any(m => m.Company == null && m.CompanyId > 0))
+            {
+                <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @(isRTL ? "بعض الموديلات لا تحتوي على بيانات الشركة. قد تحتاج إلى تحديث الصفحة." : 
+                           "Some models are missing company data. You may need to refresh the page.")
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- بطاقة العرض الرئيسية -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-car me-2"></i>
+                        @(isRTL ? "إدارة موديلات السيارات" : "Car Models Management")
+                    </h4>
+                    <div>
+                        <a href="/Admin/Companies" class="btn btn-outline-light btn-sm me-2">
+                            <i class="fas fa-industry me-1"></i>
+                            @(isRTL ? "الشركات" : "Companies")
+                        </a>
+                        <a href="/Admin/CarModels/Create" class="btn btn-light btn-sm">
+                            <i class="fas fa-plus me-1"></i>
+                            @(isRTL ? "إضافة جديد" : "Add New")
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- إذا كانت القائمة فارغة -->
+                    @if (!carModels.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-car fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">
+                                @(isRTL ? "لا توجد موديلات سيارات" : "No car models found")
+                            </h5>
+                            <p class="text-muted">
+                                @(isRTL ? "قم بإضافة أول موديل للسيارات" : "Add your first car model")
+                            </p>
+                            <a href="/Admin/CarModels/Create" class="btn btn-primary mt-2">
+                                <i class="fas fa-plus me-2"></i>
+                                @(isRTL ? "إضافة موديل جديد" : "Add New Model")
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- جدول عرض الموديلات -->
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th width="50" class="text-center">#</th>
+                                        <th>@(isRTL ? "الشركة المصنعة" : "Manufacturer")</th>
+                                        <th>@(isRTL ? "اسم الموديل (عربي)" : "Model Name (Arabic)")</th>
+                                        <th>@(isRTL ? "اسم الموديل (إنجليزي)" : "Model Name (English)")</th>
+                                        <th>@(isRTL ? "معرف الموديل" : "Model ID")</th>
+                                        <th width="120" class="text-center">@(isRTL ? "الإجراءات" : "Actions")</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < carModels.Count; i++)
+                                    {
+                                        var carModel = carModels[i];
+                                        <tr>
+                                            <td class="text-center">@(i + 1)</td>
+                                            <td>
+                                                @if (carModel.Company != null)
+                                                {
+                                                    <div>
+                                                        <span class="badge bg-info">@carModel.Company.NameAr</span>
+                                                        <small class="text-muted d-block">@carModel.Company.NameEn</small>
+                                                    </div>
+                                                }
+                                                else if (carModel.CompanyId > 0)
+                                                {
+                                                    <div>
+                                                        <span class="badge bg-warning">
+                                                            <i class="fas fa-question-circle me-1"></i>
+                                                            @(isRTL ? "رقم الشركة:" : "Company ID:") @carModel.CompanyId
+                                                        </span>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>@carModel.NameAr</td>
+                                            <td>@carModel.NameEn</td>
+                                            <td>
+                                                <small class="text-muted">#@carModel.Id</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a href="/Admin/CarModels/Edit/@carModel.Id" 
+                                                       class="btn btn-sm btn-outline-primary" 
+                                                       title="@(isRTL ? "تعديل" : "Edit")">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button type="button" 
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="deleteCarModel(@carModel.Id, '@carModel.NameAr.Replace("'", "\\'")')"
+                                                            title="@(isRTL ? "حذف" : "Delete")">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- إحصائيات -->
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center py-2">
+                                        <h5 class="text-primary mb-0">@modelsCount</h5>
+                                        <small class="text-muted">@(isRTL ? "عدد الموديلات" : "Total Models")</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center py-2">
+                                        <h5 class="text-success mb-0">@companiesCount</h5>
+                                        <small class="text-muted">@(isRTL ? "عدد الشركات" : "Total Companies")</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center py-2">
+                                        <h5 class="text-info mb-0">@DateTime.Now.ToString("HH:mm")</h5>
+                                        <small class="text-muted">@(isRTL ? "آخر تحديث" : "Last Update")</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- التذييل -->
+                <div class="card-footer bg-light">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="fas fa-database me-1"></i>
+                                @(isRTL ? "إجمالي السجلات:" : "Total Records:") 
+                                <strong>@modelsCount</strong>
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button onclick="refreshPage()" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                @(isRTL ? "تحديث الصفحة" : "Refresh")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ⭐⭐ أضف AntiForgery Token هنا ⭐⭐ -->
+<form id="antiForgeryForm" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        function deleteCarModel(id, name) {
+            const message = '@(isRTL ? "هل أنت متأكد من حذف الموديل" : "Are you sure you want to delete model")' 
+                          + ' "' + name + '"?';
+            
+            if (confirm(message)) {
+                // الحصول على token من الفورم المخفي
+                const token = $('#antiForgeryForm input[name="__RequestVerificationToken"]').val();
+                
+                if (!token) {
+                    alert('@(isRTL ? "خطأ في الأمان: لم يتم العثور على رمز التحقق" : "Security error: Verification token not found")');
+                    return;
+                }
+                
+                // عرض مؤشر تحميل على الزر
+                const button = event.target;
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                button.disabled = true;
+                
+                // ⭐⭐ تصحيح المسار هنا ⭐⭐
+                $.ajax({
+                    url: '/Admin/CarModels/Delete/' + id,
+                    type: 'POST',
+                    dataType: 'json',
+                    headers: {
+                        'RequestVerificationToken': token,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        console.log('Response:', response);
+                        
+                        // استعادة حالة الزر
+                        button.innerHTML = originalHTML;
+                        button.disabled = false;
+                        
+                        if (response.success) {
+                            // عرض رسالة نجاح
+                            alert('@(isRTL ? "تم الحذف بنجاح" : "Deleted successfully")');
+                            // إعادة تحميل الصفحة بعد نصف ثانية
+                            setTimeout(function() {
+                                location.reload();
+                            }, 500);
+                        } else {
+                            alert('@(isRTL ? "خطأ: " : "Error: ")' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', error);
+                        console.error('Status:', status);
+                        
+                        // استعادة حالة الزر
+                        button.innerHTML = originalHTML;
+                        button.disabled = false;
+                        
+                        alert('@(isRTL ? "حدث خطأ في الاتصال بالخادم" : "Server connection error")');
+                    }
+                });
+            }
+        }
+        
+        function refreshPage() {
+            location.reload();
+        }
+        
+        $(document).ready(function() {
+            console.log('jQuery loaded:', typeof $ !== 'undefined');
+            console.log('AntiForgery token exists:', $('#antiForgeryForm input[name="__RequestVerificationToken"]').length > 0);
+            
+            // تنظيف رسائل التنبيه بعد 5 ثواني
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+            
+            // تحميل البيانات إذا كانت هناك مشكلة
+            @if (carModels.Any(m => m.Company == null && m.CompanyId > 0))
+            {
+                <text>
+                setTimeout(function() {
+                    console.log('إعادة تحميل البيانات بسبب مشكلة في الشركات...');
+                    refreshPage();
+                }, 3000);
+                </text>
+            }
+        });
+    </script>
+}

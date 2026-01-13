@@ -1,0 +1,943 @@
+﻿@model Product
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "إضافة منتج جديد";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        @(isRTL ? "إضافة منتج جديد" : "Add New Product")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" asp-action="AddProduct" id="productForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- معلومات أساسية -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    @(isRTL ? "المعلومات الأساسية" : "Basic Information")
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- رقم القطعة -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PartNumber" class="form-label">
+                                    <i class="fas fa-hashtag me-1"></i>
+                                    @(isRTL ? "رقم القطعة *" : "Part Number *")
+                                </label>
+                                <input asp-for="PartNumber" class="form-control" required id="partNumber">
+                                <span asp-validation-for="PartNumber" class="text-danger small"></span>
+                                <div class="form-text">
+                                    @(isRTL ? "رقم فريد للقطعة (مثال: AF-TOY-001)" : "Unique part number (e.g., AF-TOY-001)")
+                                </div>
+                                <div id="partNumberCheck" class="mt-1"></div>
+                            </div>
+
+                            <!-- التصنيف -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label">
+                                    <i class="fas fa-folder me-1"></i>
+                                    @(isRTL ? "التصنيف *" : "Category *")
+                                </label>
+                                <select asp-for="CategoryId" class="form-select" required id="categorySelect">
+                                    <option value="">@(isRTL ? "اختر التصنيف" : "Select Category")</option>
+                                    @if (ViewBag.Categories != null)
+                                    {
+                                        foreach (var category in ViewBag.Categories)
+                                        {
+                                            <option value="@category.Id">@(isRTL ? category.NameAr : category.NameEn)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- الاسم بالعربي والإنجليزي -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameAr" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "اسم المنتج بالعربي *" : "Product Name (Arabic) *")
+                                </label>
+                                <input asp-for="NameAr" class="form-control" required>
+                                <span asp-validation-for="NameAr" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameEn" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "Product Name (English) *" : "اسم المنتج بالإنجليزي *")
+                                </label>
+                                <input asp-for="NameEn" class="form-control" required>
+                                <span asp-validation-for="NameEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- الوصف -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DescriptionAr" class="form-label">
+                                    <i class="fas fa-align-right me-1"></i>
+                                    @(isRTL ? "الوصف بالعربي" : "Description (Arabic)")
+                                </label>
+                                <textarea asp-for="DescriptionAr" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="DescriptionAr" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DescriptionEn" class="form-label">
+                                    <i class="fas fa-align-left me-1"></i>
+                                    @(isRTL ? "Description (English)" : "الوصف بالإنجليزي")
+                                </label>
+                                <textarea asp-for="DescriptionEn" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="DescriptionEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- معلومات السيارة -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-car me-2"></i>
+                                    @(isRTL ? "معلومات السيارة" : "Car Information")
+                                    <small class="text-muted ms-2">(اختياري)</small>
+                                </h5>
+                            </div>
+                            
+                            <!-- الشركة المصنعة -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-industry me-1"></i>
+                                    @(isRTL ? "الشركة المصنعة" : "Manufacturer")
+                                </label>
+                                <select id="companySelect" class="form-select">
+    <option value="">اختر الشركة المصنعة</option>
+    @foreach (var company in ViewBag.Companies)
+    {
+        <option value="@company.Id">
+            @(isRTL ? company.NameAr : company.NameEn)
+        </option>
+    }
+</select>
+
+                                
+                                <!-- نموذج إضافة شركة جديد (مخفي) -->
+                                <div id="newCompanyForm" class="mt-3 border p-3 rounded bg-light" style="display: none;">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-plus-circle me-2"></i>
+                                        @(isRTL ? "إضافة شركة جديدة" : "Add New Company")
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" id="newCompanyNameAr" class="form-control form-control-sm" 
+                                                   placeholder="@(isRTL ? "اسم الشركة بالعربي" : "Company Name (Arabic)")" required>
+                                            <div class="invalid-feedback">@(isRTL ? "مطلوب" : "Required")</div>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" id="newCompanyNameEn" class="form-control form-control-sm" 
+                                                   placeholder="@(isRTL ? "Company Name (English)" : "اسم الشركة بالإنجليزي")" required>
+                                            <div class="invalid-feedback">@(isRTL ? "مطلوب" : "Required")</div>
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <button type="button" id="saveNewCompany" class="btn btn-sm btn-success">
+                                                <i class="fas fa-save me-1"></i>
+                                                @(isRTL ? "حفظ الشركة" : "Save Company")
+                                            </button>
+                                            <button type="button" id="cancelNewCompany" class="btn btn-sm btn-outline-secondary">
+                                                @(isRTL ? "إلغاء" : "Cancel")
+                                            </button>
+                                            <div class="spinner-border spinner-border-sm text-primary ms-2 d-none" role="status" id="companySpinner">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- موديل السيارة -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CarModelId" class="form-label">
+                                    <i class="fas fa-car me-1"></i>
+                                    @(isRTL ? "موديل السيارة" : "Car Model")
+                                </label>
+                               <select asp-for="CarModelId" id="carModelSelect" class="form-select">
+    <option value="">اختر الموديل</option>
+    @foreach (var carModel in ViewBag.CarModels)
+    {
+        <option value="@carModel.Id">
+            @(isRTL ? carModel.NameAr : carModel.NameEn)
+        </option>
+    }
+</select>
+
+                                <span asp-validation-for="CarModelId" class="text-danger small"></span>
+                                
+                                <!-- نموذج إضافة موديل جديد (مخفي) -->
+                                <div id="newCarModelForm" class="mt-3 border p-3 rounded bg-light" style="display: none;">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-plus-circle me-2"></i>
+                                        @(isRTL ? "إضافة موديل جديد" : "Add New Car Model")
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" id="newCarModelNameAr" class="form-control form-control-sm" 
+                                                   placeholder="@(isRTL ? "اسم الموديل بالعربي" : "Model Name (Arabic)")" required>
+                                            <div class="invalid-feedback">@(isRTL ? "مطلوب" : "Required")</div>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" id="newCarModelNameEn" class="form-control form-control-sm" 
+                                                   placeholder="@(isRTL ? "Model Name (English)" : "اسم الموديل بالإنجليزي")" required>
+                                            <div class="invalid-feedback">@(isRTL ? "مطلوب" : "Required")</div>
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <input type="hidden" id="selectedCompanyId">
+                                            <button type="button" id="saveNewCarModel" class="btn btn-sm btn-success">
+                                                <i class="fas fa-save me-1"></i>
+                                                @(isRTL ? "حفظ الموديل" : "Save Model")
+                                            </button>
+                                            <button type="button" id="cancelNewCarModel" class="btn btn-sm btn-outline-secondary">
+                                                @(isRTL ? "إلغاء" : "Cancel")
+                                            </button>
+                                            <div class="spinner-border spinner-border-sm text-primary ms-2 d-none" role="status" id="carModelSpinner">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- صورة المنتج -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-image me-2"></i>
+                                    @(isRTL ? "صورة المنتج" : "Product Image")
+                                    <small class="text-muted ms-2">(اختياري)</small>
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <label class="form-label">
+                                    <i class="fas fa-upload me-1"></i>
+                                    @(isRTL ? "رفع صورة" : "Upload Image")
+                                </label>
+                                <input type="file" name="imageFile" class="form-control" 
+                                       accept=".jpg,.jpeg,.png,.gif" id="imageInput">
+                                <div class="form-text">
+                                    @(isRTL ? 
+                                        "الصيغ المسموحة: JPG, JPEG, PNG, GIF (الحد الأقصى: 5MB)" :
+                                        "Allowed formats: JPG, JPEG, PNG, GIF (Max: 5MB)")
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="image-preview mt-4">
+                                    <div class="border rounded p-3 text-center">
+                                        <i class="fas fa-car fa-3x text-muted mb-2"></i>
+                                        <p class="small text-muted mb-0">
+                                            @(isRTL ? "معاينة الصورة" : "Image Preview")
+                                        </p>
+                                        <img id="imagePreview" src="" class="img-fluid mt-2 d-none" 
+                                             style="max-height: 150px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- رسائل تحقق -->
+                        @if (ViewData.ModelState.ErrorCount > 0)
+                        {
+                            <div class="alert alert-danger mb-4">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                @(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")
+                                <ul class="mb-0 mt-2">
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Admin/Products" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                                        @(isRTL ? "رجوع" : "Back")
+                                    </a>
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-danger me-2" id="resetBtn">
+                                            <i class="fas fa-redo me-2"></i>
+                                            @(isRTL ? "إعادة تعيين" : "Reset")
+                                        </button>
+                                        <button type="submit" class="btn btn-success" id="submitBtn">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ المنتج" : "Save Product")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        // متغيرات عامة
+        let formChanged = false;
+        let formSubmitted = false;
+
+        // تهيئة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("صفحة إضافة المنتج جاهزة");
+            initializeForm();
+        });
+
+        function initializeForm() {
+            // معاينة الصورة
+            document.getElementById('imageInput').addEventListener('change', handleImagePreview);
+            
+            // التحقق من رقم القطعة
+            document.getElementById('partNumber').addEventListener('blur', handlePartNumberCheck);
+            
+            // إدارة الشركات
+            document.getElementById('companySelect').addEventListener('change', handleCompanyChange);
+            
+            // إدارة الموديلات
+            document.getElementById('carModelSelect').addEventListener('change', handleCarModelChange);
+            
+            // أزرار الشركات
+            document.getElementById('saveNewCompany').addEventListener('click', handleSaveCompany);
+            document.getElementById('cancelNewCompany').addEventListener('click', handleCancelCompany);
+            
+            // أزرار الموديلات
+            document.getElementById('saveNewCarModel').addEventListener('click', handleSaveCarModel);
+            document.getElementById('cancelNewCarModel').addEventListener('click', handleCancelCarModel);
+            
+            // زر الإعادة تعيين
+            document.getElementById('resetBtn').addEventListener('click', handleReset);
+            
+            // التحقق قبل الإرسال - ⭐⭐ تم التعديل هنا
+            document.getElementById('productForm').addEventListener('submit', function(e) {
+                console.log("===== بدء التحقق من النموذج قبل الإرسال =====");
+                e.preventDefault(); // منع الإرسال المباشر للتحقق أولاً
+                
+                if (validateForm()) {
+                    // ⭐⭐ حل مشكلة CarModelId
+                    fixCarModelIdBeforeSubmit();
+                    
+                    formSubmitted = true;
+                    formChanged = false;
+                    
+                    // تعطيل زر الإرسال
+                    var submitBtn = document.getElementById('submitBtn');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>جاري الإضافة...';
+                    }
+                    
+                    console.log("النموذج جاهز للإرسال، إرسال النموذج...");
+                    
+                    // إرسال النموذج بعد التحقق
+                    setTimeout(() => {
+                        document.getElementById('productForm').submit();
+                    }, 100);
+                }
+            });
+            
+            // تتبع تغيرات النموذج
+            const form = document.getElementById('productForm');
+            const formInputs = form.querySelectorAll('input, select, textarea');
+            formInputs.forEach(input => {
+                input.addEventListener('change', () => { formChanged = true; });
+                input.addEventListener('input', () => { formChanged = true; });
+            });
+            
+            // تحذير عند الخروج
+            window.addEventListener('beforeunload', handleBeforeUnload);
+            
+            // تحميل أولي للموديلات إذا كانت هناك شركة محددة
+            var initialCompanyId = document.getElementById('companySelect').value;
+            if (initialCompanyId && initialCompanyId !== 'addNew') {
+                updateCarModels(initialCompanyId);
+            }
+        }
+
+        // ===== دوال المعالجة =====
+
+        function handleImagePreview(e) {
+            var preview = document.getElementById('imagePreview');
+            var file = e.target.files[0];
+            
+            if (file) {
+                // التحقق من الحجم
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage('error', '@(isRTL ? "حجم الصورة كبير جداً (الحد الأقصى 5MB)" : "Image size too large (max 5MB)")');
+                    this.value = '';
+                    return;
+                }
+                
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                preview.classList.add('d-none');
+            }
+        }
+
+        function handlePartNumberCheck() {
+            var partNumber = this.value.trim();
+            if (partNumber.length > 2) {
+                checkPartNumber(partNumber);
+            }
+        }
+
+        function checkPartNumber(partNumber) {
+            fetch(`/Admin/CheckPartNumber?partNumber=${encodeURIComponent(partNumber)}`)
+                .then(response => response.json())
+                .then(data => {
+                    var checkDiv = document.getElementById('partNumberCheck');
+                    if (data.exists) {
+                        checkDiv.innerHTML = '<div class="alert alert-warning p-2"><i class="fas fa-exclamation-triangle me-2"></i>@(isRTL ? "رقم القطعة موجود مسبقاً" : "Part number already exists")</div>';
+                    } else {
+                        checkDiv.innerHTML = '<div class="alert alert-success p-2"><i class="fas fa-check me-2"></i>@(isRTL ? "رقم القطعة متاح" : "Part number available")</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking part number:', error);
+                });
+        }
+
+        function handleCompanyChange() {
+            var selectedValue = this.value;
+            var newCompanyForm = document.getElementById('newCompanyForm');
+            
+            if (selectedValue === 'addNew') {
+                newCompanyForm.style.display = 'block';
+                this.disabled = true;
+                // إعادة تعيين حقول النموذج
+                document.getElementById('newCompanyNameAr').value = '';
+                document.getElementById('newCompanyNameEn').value = '';
+                document.getElementById('newCompanyNameAr').classList.remove('is-invalid');
+                document.getElementById('newCompanyNameEn').classList.remove('is-invalid');
+            } else {
+                newCompanyForm.style.display = 'none';
+                this.disabled = false;
+                if (selectedValue) {
+                    updateCarModels(selectedValue);
+                }
+            }
+        }
+
+        function handleSaveCompany() {
+            var nameAr = document.getElementById('newCompanyNameAr').value.trim();
+            var nameEn = document.getElementById('newCompanyNameEn').value.trim();
+            var isValid = true;
+            
+            // التحقق من الإدخال
+            if (!nameAr) {
+                document.getElementById('newCompanyNameAr').classList.add('is-invalid');
+                isValid = false;
+            } else {
+                document.getElementById('newCompanyNameAr').classList.remove('is-invalid');
+            }
+            
+            if (!nameEn) {
+                document.getElementById('newCompanyNameEn').classList.add('is-invalid');
+                isValid = false;
+            } else {
+                document.getElementById('newCompanyNameEn').classList.remove('is-invalid');
+            }
+            
+            if (!isValid) {
+                showMessage('error', '@(isRTL ? "الرجاء إدخال جميع الحقول المطلوبة" : "Please fill all required fields")');
+                return;
+            }
+            
+            // إظهار spinner
+            document.getElementById('companySpinner').classList.remove('d-none');
+            this.disabled = true;
+            
+            // إرسال الطلب
+            fetch('/Admin/Companies/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({
+                    NameAr: nameAr,
+                    NameEn: nameEn
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // إضافة الشركة الجديدة للقائمة
+                    var companySelect = document.getElementById('companySelect');
+                    var option = new Option(nameAr + ' / ' + nameEn, data.id);
+                    option.setAttribute('data-name-ar', nameAr);
+                    option.setAttribute('data-name-en', nameEn);
+                    
+                    var addNewOption = companySelect.querySelector('option[value="addNew"]');
+                    companySelect.insertBefore(option, addNewOption);
+                    companySelect.value = data.id;
+                    
+                    // إخفاء النموذج وتمكين القائمة
+                    document.getElementById('newCompanyForm').style.display = 'none';
+                    companySelect.disabled = false;
+                    
+                    // إعادة تعيين الحقول
+                    document.getElementById('newCompanyNameAr').value = '';
+                    document.getElementById('newCompanyNameEn').value = '';
+                    
+                    // تحديث قائمة الموديلات
+                    updateCarModels(data.id);
+                    
+                    // عرض رسالة النجاح
+                    showMessage('success', data.message);
+                } else {
+                    showMessage('error', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('error', '@(isRTL ? "حدث خطأ في الاتصال" : "Connection error")');
+            })
+            .finally(() => {
+                // إخفاء spinner
+                document.getElementById('companySpinner').classList.add('d-none');
+                this.disabled = false;
+            });
+        }
+
+        function handleCancelCompany() {
+            document.getElementById('newCompanyForm').style.display = 'none';
+            document.getElementById('companySelect').value = '';
+            document.getElementById('companySelect').disabled = false;
+            document.getElementById('newCompanyNameAr').value = '';
+            document.getElementById('newCompanyNameEn').value = '';
+            document.getElementById('newCompanyNameAr').classList.remove('is-invalid');
+            document.getElementById('newCompanyNameEn').classList.remove('is-invalid');
+        }
+
+        function handleCarModelChange() {
+            var selectedValue = this.value;
+            var newCarModelForm = document.getElementById('newCarModelForm');
+            var companySelect = document.getElementById('companySelect');
+            
+            if (selectedValue === 'addNew') {
+                if (!companySelect.value || companySelect.value === 'addNew') {
+                    showMessage('warning', '@(isRTL ? "الرجاء اختيار الشركة المصنعة أولاً" : "Please select manufacturer first")');
+                    this.value = '';
+                    return;
+                }
+                document.getElementById('selectedCompanyId').value = companySelect.value;
+                newCarModelForm.style.display = 'block';
+                this.disabled = true;
+                // إعادة تعيين حقول النموذج
+                document.getElementById('newCarModelNameAr').value = '';
+                document.getElementById('newCarModelNameEn').value = '';
+                document.getElementById('newCarModelNameAr').classList.remove('is-invalid');
+                document.getElementById('newCarModelNameEn').classList.remove('is-invalid');
+            } else {
+                newCarModelForm.style.display = 'none';
+                this.disabled = false;
+            }
+        }
+
+        function handleSaveCarModel() {
+            var nameAr = document.getElementById('newCarModelNameAr').value.trim();
+            var nameEn = document.getElementById('newCarModelNameEn').value.trim();
+            var companyId = document.getElementById('selectedCompanyId').value;
+            var isValid = true;
+            
+            // التحقق من الإدخال
+            if (!nameAr) {
+                document.getElementById('newCarModelNameAr').classList.add('is-invalid');
+                isValid = false;
+            } else {
+                document.getElementById('newCarModelNameAr').classList.remove('is-invalid');
+            }
+            
+            if (!nameEn) {
+                document.getElementById('newCarModelNameEn').classList.add('is-invalid');
+                isValid = false;
+            } else {
+                document.getElementById('newCarModelNameEn').classList.remove('is-invalid');
+            }
+            
+            if (!companyId) {
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                showMessage('warning', '@(isRTL ? "الرجاء إدخال جميع البيانات المطلوبة" : "Please enter all required information")');
+                return;
+            }
+            
+            // إظهار spinner
+            document.getElementById('carModelSpinner').classList.remove('d-none');
+            this.disabled = true;
+            
+            // إرسال الطلب
+            fetch('/Admin/CarModels/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({
+                    NameAr: nameAr,
+                    NameEn: nameEn,
+                    CompanyId: parseInt(companyId)
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // إضافة الموديل الجديد للقائمة
+                    var carModelSelect = document.getElementById('carModelSelect');
+                    var option = new Option(nameAr + ' / ' + nameEn + ' (' + getCompanyName(companyId) + ')', data.id);
+                    option.setAttribute('data-company', companyId);
+                    
+                    var addNewOption = carModelSelect.querySelector('option[value="addNew"]');
+                    carModelSelect.insertBefore(option, addNewOption);
+                    carModelSelect.value = data.id;
+                    
+                    // إخفاء النموذج وتمكين القائمة
+                    document.getElementById('newCarModelForm').style.display = 'none';
+                    carModelSelect.disabled = false;
+                    
+                    // إعادة تعيين الحقول
+                    document.getElementById('newCarModelNameAr').value = '';
+                    document.getElementById('newCarModelNameEn').value = '';
+                    
+                    // عرض رسالة النجاح
+                    showMessage('success', data.message);
+                } else {
+                    showMessage('error', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('error', '@(isRTL ? "حدث خطأ في الاتصال" : "Connection error")');
+            })
+            .finally(() => {
+                // إخفاء spinner
+                document.getElementById('carModelSpinner').classList.add('d-none');
+                this.disabled = false;
+            });
+        }
+
+        function handleCancelCarModel() {
+            document.getElementById('newCarModelForm').style.display = 'none';
+            document.getElementById('carModelSelect').value = '';
+            document.getElementById('carModelSelect').disabled = false;
+            document.getElementById('newCarModelNameAr').value = '';
+            document.getElementById('newCarModelNameEn').value = '';
+            document.getElementById('newCarModelNameAr').classList.remove('is-invalid');
+            document.getElementById('newCarModelNameEn').classList.remove('is-invalid');
+        }
+
+        function getCompanyName(companyId) {
+            var companySelect = document.getElementById('companySelect');
+            var selectedOption = companySelect.querySelector('option[value="' + companyId + '"]');
+            return selectedOption ? selectedOption.textContent : '';
+        }
+
+        // تحديث قائمة الموديلات عند تغيير الشركة
+        function updateCarModels(companyId) {
+            console.log('جاري تحديث الموديلات للشركة:', companyId);
+            
+            fetch(`/Admin/GetCarModelsByCompany?companyId=${companyId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(data => {
+                    var carModelSelect = document.getElementById('carModelSelect');
+                    var currentValue = carModelSelect.value;
+                    
+                    // حفظ الخيارات الأساسية
+                    var defaultOptions = [];
+                    for (var i = 0; i < carModelSelect.options.length; i++) {
+                        var option = carModelSelect.options[i];
+                        if (option.value === '' || option.value === 'addNew') {
+                            defaultOptions.push(option);
+                        }
+                    }
+                    
+                    // مسح جميع الخيارات
+                    carModelSelect.innerHTML = '';
+                    
+                    // إعادة إضافة الخيارات الأساسية
+                    defaultOptions.forEach(option => {
+                        carModelSelect.add(option);
+                    });
+                    
+                    // إضافة الموديلات الخاصة بالشركة
+                    if (data && Array.isArray(data)) {
+                        console.log('عدد الموديلات المستلمة:', data.length);
+                        data.forEach(function(model) {
+                            var option = new Option(
+                                (model.nameAr ? model.nameAr : '') + 
+                                (model.nameEn && model.nameAr ? ' / ' : '') + 
+                                (model.nameEn ? model.nameEn : ''),
+                                model.id
+                            );
+                            option.setAttribute('data-company', companyId);
+                            carModelSelect.add(option);
+                        });
+                    }
+                    
+                    // محاولة إعادة اختيار القيمة السابقة إذا كانت موجودة
+                    if (currentValue && currentValue !== 'addNew') {
+                        for (var i = 0; i < carModelSelect.options.length; i++) {
+                            if (carModelSelect.options[i].value === currentValue) {
+                                carModelSelect.value = currentValue;
+                                console.log('تم استعادة القيمة السابقة:', currentValue);
+                                break;
+                            }
+                        }
+                    }
+                    
+                    // إذا لم يكن هناك موديلات، إظهار رسالة
+                    if (data && data.length === 0) {
+                        console.log('لا توجد موديلات لهذه الشركة');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading car models:', error);
+                    showMessage('error', '@(isRTL ? "حدث خطأ في تحميل الموديلات" : "Error loading car models")');
+                });
+        }
+
+        function handleReset() {
+            document.getElementById('newCompanyForm').style.display = 'none';
+            document.getElementById('newCarModelForm').style.display = 'none';
+            document.getElementById('companySelect').disabled = false;
+            document.getElementById('carModelSelect').disabled = false;
+            document.getElementById('partNumberCheck').innerHTML = '';
+            document.getElementById('imagePreview').src = '';
+            document.getElementById('imagePreview').classList.add('d-none');
+            
+            formChanged = false;
+            
+            showMessage('info', '@(isRTL ? "تم إعادة تعيين النموذج" : "Form has been reset")');
+        }
+
+        // ⭐⭐ دالة التحقق من صحة النموذج المعدلة
+        function validateForm() {
+            console.log("===== التحقق من صحة النموذج =====");
+            
+            // الحقول المطلوبة
+            var partNumber = document.getElementById('partNumber').value.trim();
+            var nameAr = document.querySelector('[name="NameAr"]').value.trim();
+            var nameEn = document.querySelector('[name="NameEn"]').value.trim();
+            var categoryId = document.querySelector('[name="CategoryId"]').value;
+            
+            var hasErrors = false;
+            var errorMessages = [];
+            
+            // مسح أخطاء سابقة
+            var errorAlerts = document.querySelectorAll('.form-error-alert');
+            errorAlerts.forEach(alert => alert.remove());
+            
+            var invalidFields = document.querySelectorAll('.is-invalid');
+            invalidFields.forEach(field => field.classList.remove('is-invalid'));
+            
+            // التحقق من رقم القطعة
+            if (!partNumber) {
+                document.getElementById('partNumber').classList.add('is-invalid');
+                errorMessages.push('@(isRTL ? "رقم القطعة مطلوب" : "Part number is required")');
+                hasErrors = true;
+            }
+            
+            // التحقق من الاسم العربي
+            if (!nameAr) {
+                document.querySelector('[name="NameAr"]').classList.add('is-invalid');
+                errorMessages.push('@(isRTL ? "اسم المنتج بالعربي مطلوب" : "Arabic product name is required")');
+                hasErrors = true;
+            }
+            
+            // التحقق من الاسم الإنجليزي
+            if (!nameEn) {
+                document.querySelector('[name="NameEn"]').classList.add('is-invalid');
+                errorMessages.push('@(isRTL ? "اسم المنتج بالإنجليزي مطلوب" : "English product name is required")');
+                hasErrors = true;
+            }
+            
+            // التحقق من التصنيف
+            if (!categoryId) {
+                document.querySelector('[name="CategoryId"]').classList.add('is-invalid');
+                errorMessages.push('@(isRTL ? "التصنيف مطلوب" : "Category is required")');
+                hasErrors = true;
+            }
+            
+            // التحقق من الملف المرفوع
+            var imageFile = document.getElementById('imageInput').files[0];
+            if (imageFile) {
+                var allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                var fileType = imageFile.type.toLowerCase();
+                
+                if (!allowedTypes.includes(fileType) && 
+                    !allowedTypes.includes('image/' + fileType.split('/')[1])) {
+                    errorMessages.push('@(isRTL ? "نوع الملف غير مدعوم. يرجى رفع صورة (JPEG, PNG, GIF)" : "File type not supported. Please upload an image (JPEG, PNG, GIF)")');
+                    hasErrors = true;
+                }
+                
+                if (imageFile.size > 5 * 1024 * 1024) {
+                    errorMessages.push('@(isRTL ? "حجم الصورة كبير جداً. الحد الأقصى 5MB" : "Image size too large. Maximum size is 5MB")');
+                    hasErrors = true;
+                }
+            }
+            
+            // إذا كانت هناك أخطاء، عرضها
+            if (hasErrors) {
+                var errorHtml = '<div class="alert alert-danger form-error-alert"><strong>@(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")</strong><ul class="mb-0 mt-2">';
+                errorMessages.forEach(function(error) {
+                    errorHtml += '<li>' + error + '</li>';
+                });
+                errorHtml += '</ul></div>';
+                
+                // إضافة رسالة الخطأ أعلى النموذج
+                var form = document.getElementById('productForm');
+                var formParent = form.parentElement;
+                
+                // إزالة الرسائل القديمة
+                var oldAlerts = formParent.querySelectorAll('.form-error-alert');
+                oldAlerts.forEach(alert => alert.remove());
+                
+                // إضافة الرسالة الجديدة
+                var alertDiv = document.createElement('div');
+                alertDiv.innerHTML = errorHtml;
+                formParent.insertBefore(alertDiv, formParent.firstChild);
+                
+                // التمرير للأعلى
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                return false;
+            }
+            
+            return true;
+        }
+
+        // ⭐⭐ دالة إصلاح CarModelId قبل الإرسال - معدلة
+function fixCarModelIdBeforeSubmit() {
+    var carModelSelect = document.getElementById('carModelSelect');
+    if (carModelSelect) {
+        var carModelValue = carModelSelect.value;
+        console.log('قبل الإصلاح - CarModelId:', carModelValue);
+        
+        // إذا كانت القيمة 0 أو فارغة أو addNew، اجعلها فارغة
+        if (carModelValue === '0' || carModelValue === '' || carModelValue === 'addNew') {
+            // إنشاء حقل مخفي جديد بقيمة فارغة
+            var hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'CarModelId';
+            hiddenInput.value = ''; // قيمة فارغة لتتحول إلى null في السيرفر
+            
+            // إضافة الحقل المخفي للنموذج
+            document.getElementById('productForm').appendChild(hiddenInput);
+            
+            // تعطيل حقل الـ select الأصلي لمنع إرسال قيمته
+            carModelSelect.disabled = true;
+            
+            console.log('بعد الإصلاح - CarModelId تم تعيينه إلى فارغ');
+        } else {
+            console.log('CarModelId صالح:', carModelValue);
+        }
+    }
+}
+
+        function handleBeforeUnload(e) {
+            if (formChanged && !formSubmitted) {
+                e.preventDefault();
+                e.returnValue = '@(isRTL ? "لديك تغييرات غير محفوظة. هل تريد المغادرة؟" : "You have unsaved changes. Do you want to leave?")';
+                return '@(isRTL ? "لديك تغييرات غير محفوظة. هل تريد المغادرة؟" : "You have unsaved changes. Do you want to leave?")';
+            }
+        }
+
+        // دالة لعرض الرسائل
+        function showMessage(type, message) {
+            var alertClass = type === 'success' ? 'alert-success' : 
+                            type === 'error' ? 'alert-danger' : 
+                            type === 'warning' ? 'alert-warning' : 'alert-info';
+            var icon = type === 'success' ? 'fas fa-check-circle' :
+                      type === 'error' ? 'fas fa-exclamation-circle' : 
+                      type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+            
+            // إنشاء عنصر الرسالة
+            var messageDiv = document.createElement('div');
+            messageDiv.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+            messageDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 500px;';
+            messageDiv.innerHTML = `
+                <i class="${icon} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // إضافة الرسالة للصفحة
+            document.body.appendChild(messageDiv);
+            
+            // إزالة الرسالة بعد 5 ثواني
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // ⭐⭐ دالة لاختبار إرسال النموذج (للتشخيص)
+        window.testFormSubmit = function() {
+            console.log('=== اختبار إرسال النموذج ===');
+            console.log('PartNumber:', document.getElementById('partNumber').value);
+            console.log('NameAr:', document.querySelector('[name="NameAr"]').value);
+            console.log('NameEn:', document.querySelector('[name="NameEn"]').value);
+            console.log('CategoryId:', document.querySelector('[name="CategoryId"]').value);
+            console.log('CarModelId:', document.getElementById('carModelSelect').value);
+            console.log('Image File:', document.getElementById('imageInput').files[0]);
+            
+            // اختبار التحقق
+            if (validateForm()) {
+                console.log('التحقق ناجح، جاري الإرسال...');
+                document.getElementById('productForm').submit();
+            } else {
+                console.log('فشل التحقق');
+            }
+        };
+
+    </script>
+}

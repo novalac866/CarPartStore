@@ -1,0 +1,179 @@
+﻿@model IEnumerable<CarPartStore.Models.Offers>
+
+@{
+    ViewData["Title"] = "إدارة العروض";
+    Layout = "_AdminLayout";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+@Html.AntiForgeryToken()
+
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="fas fa-tags text-primary me-2"></i>إدارة العروض
+            </h2>
+            <p class="text-muted mb-0">إدارة جميع عروض المنتجات</p>
+        </div>
+        <a asp-action="CreateOffer" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>إضافة عرض جديد
+        </a>
+    </div>
+
+    <!-- رسائل التغذية الراجعة -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- جدول العروض -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>المنتج</th>
+                            <th>نسبة الخصم</th>
+                            <th>تاريخ الإضافة</th>
+                            <th>تاريخ الانتهاء</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int counter = 1;
+                        }
+                        @foreach (var offer in Model)
+                        {
+                            var isExpired = offer.ExpireAt <= DateTime.Now;
+                            <tr id="offer-row-@offer.Id" data-expire-at="@offer.ExpireAt.ToString("yyyy-MM-ddTHH:mm:ss")" class="@(isExpired ? "table-warning" : "")">
+                                <td>@counter</td>
+                                <td>@offer.Product?.NameAr ?? "(منتج محذوف)"</td>
+                                <td>@offer.DiscountPercent %</td>
+                                <td>@offer.AddedAt.ToString("yyyy/MM/dd")</td>
+                                <td>@offer.ExpireAt.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    <span class="badge @(isExpired ? "bg-warning" : "bg-success")" id="status-@offer.Id">
+                                        @(isExpired ? "منتهي" : "نشط")
+                                    </span>
+                                    <br />
+                                    <small class="text-muted" id="countdown-@offer.Id"></small>
+                                </td>
+                                <td>
+                                    <a asp-action="EditOffer" asp-route-id="@offer.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-id="@offer.Id"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                            counter++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateCountdowns() {
+            const now = new Date();
+            document.querySelectorAll('tr[id^="offer-row-"]').forEach(row => {
+                const expireAt = new Date(row.dataset.expireAt);
+                const statusBadge = row.querySelector('span.badge');
+                const countdownElem = row.querySelector('small');
+
+                const diffMs = expireAt - now;
+                if (diffMs <= 0) {
+                    // منتهي
+                    statusBadge.textContent = 'منتهي';
+                    statusBadge.classList.remove('bg-success');
+                    statusBadge.classList.add('bg-warning');
+                    countdownElem.textContent = '';
+                    row.classList.add('table-warning');
+                } else {
+                    // نشط
+                    statusBadge.textContent = 'نشط';
+                    statusBadge.classList.remove('bg-warning');
+                    statusBadge.classList.add('bg-success');
+                    row.classList.remove('table-warning');
+
+                    // حساب الوقت المتبقي
+                    const days = Math.floor(diffMs / (1000*60*60*24));
+                    const hours = Math.floor((diffMs % (1000*60*60*24)) / (1000*60*60));
+                    const minutes = Math.floor((diffMs % (1000*60*60)) / (1000*60));
+                    const seconds = Math.floor((diffMs % (1000*60)) / 1000);
+
+                    let text = '';
+                    if (days > 0) text += days + ' يوم ';
+                    if (hours > 0) text += hours + ' ساعة ';
+                    if (minutes > 0) text += minutes + ' دقيقة ';
+                    if (days === 0 && hours === 0 && minutes === 0) text += seconds + ' ثانية';
+
+                    countdownElem.textContent = 'متبقي: ' + text;
+                }
+            });
+        }
+
+        // تحديث كل ثانية
+        setInterval(updateCountdowns, 1000);
+        updateCountdowns();
+
+        
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll(".delete-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+
+                const offerId = this.dataset.id;
+
+                if (!confirm("هل أنت متأكد من حذف هذا العرض؟"))
+                    return;
+
+                fetch('/Admin/DeleteOffer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'RequestVerificationToken':
+                            document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: `id=${offerId}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        // حذف الصف من الجدول
+                        const row = document.getElementById(`offer-row-${offerId}`);
+                        if (row) row.remove();
+                        alert(data.message);
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("حدث خطأ أثناء الحذف");
+                });
+
+            });
+        });
+
+    });
+
+    </script>
+}

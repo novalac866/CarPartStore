@@ -1,0 +1,440 @@
+﻿@model Product
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "تعديل المنتج";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        @(isRTL ? "تعديل المنتج" : "Edit Product")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" asp-action="UpdateProduct" id="productForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <!-- معلومات أساسية -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    @(isRTL ? "المعلومات الأساسية" : "Basic Information")
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- رقم القطعة -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PartNumber" class="form-label">
+                                    <i class="fas fa-hashtag me-1"></i>
+                                    @(isRTL ? "رقم القطعة *" : "Part Number *")
+                                </label>
+                                <input asp-for="PartNumber" class="form-control" required id="partNumber">
+                                <span asp-validation-for="PartNumber" class="text-danger small"></span>
+                                <div class="form-text">
+                                    @(isRTL ? "رقم فريد للقطعة" : "Unique part number")
+                                </div>
+                                <div id="partNumberCheck" class="mt-1"></div>
+                            </div>
+
+                            <!-- التصنيف -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label">
+                                    <i class="fas fa-folder me-1"></i>
+                                    @(isRTL ? "التصنيف *" : "Category *")
+                                </label>
+                                <select asp-for="CategoryId" class="form-select" required id="categorySelect">
+                                    <option value="">@(isRTL ? "اختر التصنيف" : "Select Category")</option>
+                                    @if (ViewBag.Categories != null)
+                                    {
+                                        foreach (var category in ViewBag.Categories)
+                                        {
+                                            <option value="@category.Id">@(isRTL ? category.NameAr : category.NameEn)</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- الاسم بالعربي والإنجليزي -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameAr" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "اسم المنتج بالعربي *" : "Product Name (Arabic) *")
+                                </label>
+                                <input asp-for="NameAr" class="form-control" required>
+                                <span asp-validation-for="NameAr" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameEn" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "Product Name (English) *" : "اسم المنتج بالإنجليزي *")
+                                </label>
+                                <input asp-for="NameEn" class="form-control" required>
+                                <span asp-validation-for="NameEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- الوصف -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DescriptionAr" class="form-label">
+                                    <i class="fas fa-align-right me-1"></i>
+                                    @(isRTL ? "الوصف بالعربي" : "Description (Arabic)")
+                                </label>
+                                <textarea asp-for="DescriptionAr" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="DescriptionAr" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DescriptionEn" class="form-label">
+                                    <i class="fas fa-align-left me-1"></i>
+                                    @(isRTL ? "Description (English)" : "الوصف بالإنجليزي")
+                                </label>
+                                <textarea asp-for="DescriptionEn" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="DescriptionEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- معلومات السيارة -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-car me-2"></i>
+                                    @(isRTL ? "معلومات السيارة" : "Car Information")
+                                    <small class="text-muted ms-2">(اختياري)</small>
+                                </h5>
+                            </div>
+                            
+                            <!-- الشركة المصنعة -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="fas fa-industry me-1"></i>
+                                    @(isRTL ? "الشركة المصنعة" : "Manufacturer")
+                                </label>
+                                <select id="companySelect" class="form-select">
+                                    <option value="">@(isRTL ? "اختر الشركة المصنعة" : "Select Manufacturer")</option>
+                                    <option value="addNew">@(isRTL ? "+ إضافة شركة جديدة" : "+ Add New Company")</option>
+                                    @if (ViewBag.Companies != null)
+                                    {
+                                        foreach (var company in ViewBag.Companies)
+                                        {
+                                            <option value="@company.Id" data-name-ar="@company.NameAr" data-name-en="@company.NameEn">
+                                                @(isRTL ? company.NameAr : company.NameEn)
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            
+                            <!-- موديل السيارة -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CarModelId" class="form-label">
+                                    <i class="fas fa-car me-1"></i>
+                                    @(isRTL ? "موديل السيارة" : "Car Model")
+                                </label>
+                                <select asp-for="CarModelId" id="carModelSelect" class="form-select">
+                                    <option value="">@(isRTL ? "اختر الموديل" : "Select Model")</option>
+                                    <option value="addNew">@(isRTL ? "+ إضافة موديل جديد" : "+ Add New Model")</option>
+                                   @if (ViewBag.CarModels != null)
+                                   {
+                                        foreach (var carModel in ViewBag.CarModels)
+                                        {
+                                            <option value="@carModel.Id" data-company="@carModel.CompanyId">
+                                                @(isRTL ? carModel.NameAr : carModel.NameEn) 
+                                            </option>
+                                        }
+                                   }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- صورة المنتج -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2">
+                                    <i class="fas fa-image me-2"></i>
+                                    @(isRTL ? "صورة المنتج" : "Product Image")
+                                    <small class="text-muted ms-2">(اختياري)</small>
+                                </h5>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <label class="form-label">
+                                    <i class="fas fa-upload me-1"></i>
+                                    @(isRTL ? "رفع صورة جديدة" : "Upload New Image")
+                                </label>
+                                <input type="file" name="imageFile" class="form-control" 
+                                       accept=".jpg,.jpeg,.png,.gif" id="imageInput">
+                                <div class="form-text">
+                                    @(isRTL ? 
+                                        "اتركه فارغاً للحفاظ على الصورة الحالية" :
+                                        "Leave empty to keep current image")
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="image-preview mt-4">
+                                    <div class="border rounded p-3 text-center">
+                                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                        {
+                                            <img id="imagePreview" src="@Model.ImageUrl" class="img-fluid" 
+                                                 style="max-height: 150px;">
+                                            <p class="small text-muted mt-2">
+                                                @(isRTL ? "الصورة الحالية" : "Current Image")
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-car fa-3x text-muted mb-2"></i>
+                                            <p class="small text-muted mb-0">
+                                                @(isRTL ? "لا توجد صورة حالية" : "No Current Image")
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- رسائل تحقق -->
+                        @if (ViewData.ModelState.ErrorCount > 0)
+                        {
+                            <div class="alert alert-danger mb-4">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                @(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")
+                                <ul class="mb-0 mt-2">
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Admin/Products" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                                        @(isRTL ? "رجوع" : "Back")
+                                    </a>
+                                    <div>
+                                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ التعديلات" : "Save Changes")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("صفحة تعديل المنتج جاهزة");
+            initializeEditForm();
+        });
+
+        function initializeEditForm() {
+            // معاينة الصورة الجديدة
+            document.getElementById('imageInput').addEventListener('change', handleImagePreview);
+            
+            // التحقق من رقم القطعة
+            document.getElementById('partNumber').addEventListener('blur', handlePartNumberCheck);
+            
+            // إدارة الشركات والموديلات
+            initializeCarModelSelection();
+            
+            // تحميل بيانات السيارة الحالية
+            loadCurrentCarInfo();
+        }
+
+        function handleImagePreview(e) {
+            var preview = document.getElementById('imagePreview');
+            var file = e.target.files[0];
+            
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('@(isRTL ? "حجم الصورة كبير جداً (الحد الأقصى 5MB)" : "Image size too large (max 5MB)")');
+                    this.value = '';
+                    return;
+                }
+                
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    if (!preview) {
+                        // إنشاء عنصر صورة جديد إذا لم يكن موجوداً
+                        var previewContainer = document.querySelector('.image-preview .border');
+                        preview = document.createElement('img');
+                        preview.id = 'imagePreview';
+                        preview.className = 'img-fluid';
+                        preview.style.maxHeight = '150px';
+                        previewContainer.innerHTML = '';
+                        previewContainer.appendChild(preview);
+                    }
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handlePartNumberCheck() {
+            var partNumber = this.value.trim();
+            var productId = document.querySelector('[name="Id"]').value;
+            if (partNumber.length > 2) {
+                checkPartNumber(partNumber, productId);
+            }
+        }
+
+        function checkPartNumber(partNumber, productId) {
+            fetch(`/Admin/CheckPartNumber?partNumber=${encodeURIComponent(partNumber)}&productId=${productId}`)
+                .then(response => response.json())
+                .then(data => {
+                    var checkDiv = document.getElementById('partNumberCheck');
+                    if (data.exists) {
+                        checkDiv.innerHTML = '<div class="alert alert-warning p-2"><i class="fas fa-exclamation-triangle me-2"></i>@(isRTL ? "رقم القطعة موجود مسبقاً" : "Part number already exists")</div>';
+                    } else {
+                        checkDiv.innerHTML = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking part number:', error);
+                });
+        }
+
+        function initializeCarModelSelection() {
+            var companySelect = document.getElementById('companySelect');
+            var carModelSelect = document.getElementById('carModelSelect');
+            
+            companySelect.addEventListener('change', function() {
+                var companyId = this.value;
+                if (companyId && companyId !== 'addNew') {
+                    updateCarModels(companyId);
+                }
+            });
+        }
+
+        function loadCurrentCarInfo() {
+            var carModelSelect = document.getElementById('carModelSelect');
+            var selectedCarModelId = carModelSelect.value;
+            
+            if (selectedCarModelId) {
+                // البحث عن الشركة التابعة لهذا الموديل
+                var selectedOption = carModelSelect.querySelector('option[value="' + selectedCarModelId + '"]');
+                if (selectedOption) {
+                    var companyId = selectedOption.getAttribute('data-company');
+                    var companySelect = document.getElementById('companySelect');
+                    
+                    // تحديد الشركة
+                    companySelect.value = companyId;
+                    
+                    // تحميل موديلات هذه الشركة
+                    updateCarModels(companyId);
+                }
+            }
+        }
+
+        function updateCarModels(companyId) {
+            console.log('جاري تحميل موديلات الشركة:', companyId);
+            
+            fetch(`/Admin/GetCarModelsByCompany?companyId=${companyId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(data => {
+                    var carModelSelect = document.getElementById('carModelSelect');
+                    var currentValue = carModelSelect.value;
+                    
+                    // حفظ الخيارات الأساسية
+                    var defaultOptions = [];
+                    for (var i = 0; i < carModelSelect.options.length; i++) {
+                        var option = carModelSelect.options[i];
+                        if (option.value === '' || option.value === 'addNew') {
+                            defaultOptions.push(option);
+                        }
+                    }
+                    
+                    // مسح جميع الخيارات
+                    carModelSelect.innerHTML = '';
+                    
+                    // إعادة إضافة الخيارات الأساسية
+                    defaultOptions.forEach(option => {
+                        carModelSelect.add(option);
+                    });
+                    
+                    // إضافة الموديلات الخاصة بالشركة
+                    if (data && Array.isArray(data)) {
+                        data.forEach(function(model) {
+                            var option = new Option(
+                                (model.nameAr ? model.nameAr : '') + 
+                                (model.nameEn && model.nameAr ? ' / ' : '') + 
+                                (model.nameEn ? model.nameEn : ''),
+                                model.id
+                            );
+                            option.setAttribute('data-company', companyId);
+                            carModelSelect.add(option);
+                        });
+                    }
+                    
+                    // محاولة إعادة اختيار القيمة السابقة
+                    if (currentValue) {
+                        carModelSelect.value = currentValue;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading car models:', error);
+                });
+        }
+
+        // ⭐ دالة إصلاح CarModelId قبل الإرسال
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            console.log("===== إرسال نموذج التعديل =====");
+            
+            var carModelSelect = document.getElementById('carModelSelect');
+            if (carModelSelect) {
+                var carModelValue = carModelSelect.value;
+                console.log('CarModelId قبل الإصلاح:', carModelValue);
+                
+                // إذا كانت القيمة فارغة أو addNew، اجعلها فارغة
+                if (carModelValue === '' || carModelValue === 'addNew' || carModelValue === '0') {
+                    // إنشاء حقل مخفي جديد بقيمة فارغة
+                    var hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'CarModelId';
+                    hiddenInput.value = ''; // قيمة فارغة لتتحول إلى null في السيرفر
+                    
+                    // إضافة الحقل المخفي للنموذج
+                    this.appendChild(hiddenInput);
+                    
+                    // تعطيل حقل الـ select الأصلي
+                    carModelSelect.disabled = true;
+                    
+                    console.log('بعد الإصلاح - CarModelId تم تعيينه إلى فارغ');
+                }
+            }
+            
+            return true;
+        });
+    </script>
+}

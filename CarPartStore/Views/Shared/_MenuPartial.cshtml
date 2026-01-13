@@ -1,0 +1,37 @@
+﻿@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<!-- Offcanvas Menu -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasMenu" 
+     aria-labelledby="offcanvasMenuLabel" 
+     data-bs-scroll="true" 
+     data-bs-backdrop="true"
+     style="width: 300px;">
+    
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title" id="offcanvasMenuLabel">
+            <i class="fas fa-sliders-h me-2 text-primary"></i>
+            @(isRTL ? "القائمة الرئيسية" : "Main Menu")
+        </h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    
+    <div class="offcanvas-body">
+        <!-- يمكن إضافة محتوى القائمة هنا لاحقاً -->
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+            <p class="mb-0">@(isRTL ? "لا توجد عناصر في القائمة حالياً" : "Menu is currently empty")</p>
+            <small class="text-muted">@(isRTL ? "سيتم إضافة المحتوى قريباً" : "Content will be added soon")</small>
+        </div>
+    </div>
+    
+    <div class="offcanvas-footer border-top p-3">
+        <div class="d-grid gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">
+                <i class="fas fa-times me-2"></i>
+                @(isRTL ? "إغلاق القائمة" : "Close Menu")
+            </button>
+        </div>
+    </div>
+</div>

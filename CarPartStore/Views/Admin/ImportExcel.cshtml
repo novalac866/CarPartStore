@@ -1,0 +1,565 @@
+﻿@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "استيراد من Excel";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container-fluid mt-4">
+    <!-- العنوان وشريط التنقل -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/Admin/Dashboard"><i class="fas fa-home me-1"></i> @(isRTL ? "لوحة التحكم" : "Dashboard")</a></li>
+                    <li class="breadcrumb-item"><a href="/Admin/Products"><i class="fas fa-boxes me-1"></i> @(isRTL ? "المنتجات" : "Products")</a></li>
+                    <li class="breadcrumb-item active"><i class="fas fa-file-import me-1"></i> @(isRTL ? "استيراد من Excel" : "Import from Excel")</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-import me-2"></i>
+                        @(isRTL ? "استيراد المنتجات من Excel" : "Import Products from Excel")
+                    </h2>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        @(isRTL ? "استيراد منتجات متعددة من ملف Excel" : "Import multiple products from Excel file")
+                    </p>
+                </div>
+                <div>
+                    <a href="/Admin/ExportTemplate" class="btn btn-info me-2">
+                        <i class="fas fa-download me-2"></i>
+                        @(isRTL ? "تحميل النموذج" : "Download Template")
+                    </a>
+                    <a href="/Admin/Products" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                        @(isRTL ? "رجوع إلى المنتجات" : "Back to Products")
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسائل النتائج -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            @TempData["InfoMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- عرض الأخطاء التفصيلية -->
+    @if (ViewBag.ImportErrors != null)
+    {
+        <div class="alert alert-dark">
+            <h6><i class="fas fa-bug me-2"></i> تفاصيل الأخطاء:</h6>
+            <ul class="mb-0">
+                @foreach (var error in ViewBag.ImportErrors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-upload me-2"></i>
+                        @(isRTL ? "رفع ملف Excel" : "Upload Excel File")
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form asp-action="ImportExcel" method="post" enctype="multipart/form-data" id="importForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- ملف Excel -->
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-bold">
+                                <i class="fas fa-file-excel text-success me-2"></i>
+                                @(isRTL ? "ملف Excel" : "Excel File")
+                                <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="file" class="form-control" 
+                                       name="file"
+                                       id="file"
+                                       accept=".xlsx,.xls" 
+                                       required
+                                       onchange="previewFile(this)">
+                                <span class="input-group-text bg-light">
+                                    <i class="fas fa-file-excel text-muted"></i>
+                                </span>
+                            </div>
+                            <div class="form-text text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                @(isRTL ? "يُفضل استخدام النموذج المرفق لضمان تطابق الأعمدة" : 
+                                  "Use the provided template to ensure column compatibility")
+                            </div>
+                            
+                            <!-- معاينة الملف -->
+                            <div id="filePreview" class="mt-3" style="display: none;">
+                                <div class="border rounded p-3 bg-light">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-file me-2"></i>
+                                        @(isRTL ? "معاينة الملف" : "File Preview")
+                                    </h6>
+                                    <div id="fileInfo" class="small"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- إضافة حقل اختياري لـ skipFirstRow -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" 
+                                       name="skipFirstRow" 
+                                       id="skipFirstRow" 
+                                       value="true"
+                                       checked>
+                                <label class="form-check-label" for="skipFirstRow">
+                                    <i class="fas fa-step-forward me-1"></i>
+                                    @(isRTL ? "تجاهل السطر الأول (عناوين الأعمدة)" : "Skip first row (column headers)")
+                                </label>
+                            </div>
+                            <div class="form-text text-muted">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                @(isRTL ? "يُفضل تفعيل هذا الخيار إذا كان ملفك يحتوي على عناوين أعمدة في السطر الأول" : 
+                                  "Enable this option if your file contains column headers in the first row")
+                            </div>
+                        </div>
+
+                        <!-- معلومات الاستيراد -->
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i> @(isRTL ? "ملاحظات مهمة" : "Important Notes")</h6>
+                            <ul class="mb-0">
+                                <li>@(isRTL ? "يجب أن يحتوي الملف على الأعمدة التالية بالترتيب:" : "File must contain these columns in order:") 
+                                    <strong>PartNumber, NameAr, NameEn, DescriptionAr, DescriptionEn, CategoryId, CarModelId</strong>
+                                </li>
+                                <li>@(isRTL ? "يجب أن تكون CategoryId و CarModelId أرقاماً صحيحة موجودة في قاعدة البيانات" : 
+                                    "CategoryId and CarModelId must be valid integer IDs from the database")</li>
+                                <li>@(isRTL ? "يمكن ترك CarModelId فارغاً للمنتجات العامة" : "CarModelId can be empty for general products")</li>
+                            </ul>
+                        </div>
+
+                        <!-- الأزرار -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <div>
+                                <button type="submit" class="btn btn-success btn-lg" id="importBtn">
+                                    <i class="fas fa-file-import me-2"></i>
+                                    @(isRTL ? "بدء الاستيراد" : "Start Import")
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary btn-lg ms-2" onclick="resetForm()">
+                                    <i class="fas fa-redo me-2"></i>
+                                    @(isRTL ? "إعادة تعيين" : "Reset")
+                                </button>
+                            </div>
+                            <a href="/Admin/Products" class="btn btn-outline-danger btn-lg">
+                                <i class="fas fa-times me-2"></i>
+                                @(isRTL ? "إلغاء" : "Cancel")
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- الشريط الجانبي -->
+        <div class="col-lg-4">
+            <!-- نموذج Excel -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-file-alt me-2"></i>
+                        @(isRTL ? "نموذج Excel" : "Excel Template")
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-file-excel fa-4x text-success mb-3"></i>
+                        <h5>@(isRTL ? "قالب الاستيراد" : "Import Template")</h5>
+                        <p class="text-muted">
+                            @(isRTL ? "استخدم هذا القالب لضمان صحة التنسيق" : "Use this template to ensure correct format")
+                        </p>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>A</th>
+                                    <th>B</th>
+                                    <th>C</th>
+                                    <th>D</th>
+                                    <th>E</th>
+                                    <th>F</th>
+                                    <th>G</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>رقم المنتج</td>
+                                    <td>الاسم بالعربي</td>
+                                    <td>الاسم بالإنجليزي</td>
+                                    <td>الوصف بالعربي</td>
+                                    <td>الوصف بالإنجليزي</td>
+                                    <td>التصنيف</td>
+                                    <td>الموديل</td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td>AF-TOY-001</td>
+                                    <td>فلتر هواء تويوتا</td>
+                                    <td>Toyota Air Filter</td>
+                                    <td>فلتر هواء عالي الجودة</td>
+                                    <td>High quality air filter</td>
+                                    <td>محرك</td>
+                                    <td>كامري</td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td>SP-NIS-001</td>
+                                    <td>شمعات إشعال نيسان</td>
+                                    <td>Nissan Spark Plugs</td>
+                                    <td>شمعات إشعال أصلية</td>
+                                    <td>Original spark plugs</td>
+                                    <td>محرك</td>
+                                    <td>ألنترا</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="/Admin/ExportTemplate" class="btn btn-info w-100">
+                            <i class="fas fa-download me-2"></i>
+                            @(isRTL ? "تحميل النموذج" : "Download Template")
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إرشادات سريعة -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-question-circle me-2"></i>
+                        @(isRTL ? "إرشادات الاستيراد" : "Import Guidelines")
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>@(isRTL ? "تنسيق الملف:" : "File Format:")</strong>
+                            @(isRTL ? "Excel (.xlsx, .xls)" : "Excel (.xlsx, .xls)")
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>@(isRTL ? "الحد الأقصى:" : "Max Size:")</strong>
+                            @(isRTL ? "10 ميجابايت" : "10 MB")
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>@(isRTL ? "عدد الصفوف:" : "Rows Count:")</strong>
+                            @(isRTL ? "غير محدود" : "Unlimited")
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>@(isRTL ? "الترميز:" : "Encoding:")</strong>
+                            UTF-8
+                        </div>
+                        <div class="list-group-item">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>@(isRTL ? "الحقول المطلوبة:" : "Required Fields:")</strong>
+                            PartNumber, NameAr, CategoryId
+                        </div>
+                    </div>
+
+                    <!-- إحصائيات سريعة -->
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            @(isRTL ? "إحصائيات سريعة" : "Quick Statistics")
+                        </h6>
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <div class="text-primary fs-4 fw-bold" id="categoryCount">0</div>
+                                    <small class="text-muted">@(isRTL ? "فئة" : "Categories")</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="border rounded p-2">
+                                    <div class="text-success fs-4 fw-bold" id="productCount">0</div>
+                                    <small class="text-muted">@(isRTL ? "منتج" : "Products")</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal التحميل -->
+<div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h4 class="mt-4">@(isRTL ? "جاري الاستيراد..." : "Importing...")</h4>
+                <p class="text-muted">
+                    @(isRTL ? "يرجى الانتظار أثناء معالجة الملف" : "Please wait while processing the file")
+                </p>
+                <div class="progress mt-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                </div>
+                <div class="mt-3 small text-muted" id="progressText">
+                    @(isRTL ? "جاري قراءة الملف..." : "Reading file...")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            console.log('صفحة استيراد Excel جاهزة');
+            
+            // تحميل الإحصائيات
+            loadStatistics();
+            
+            // معاينة الملف المرفوع
+            window.previewFile = function(input) {
+                if (input.files && input.files[0]) {
+                    var file = input.files[0];
+                    var fileSize = (file.size / 1024 / 1024).toFixed(2); // MB
+                    var fileName = file.name;
+                    var lastModified = new Date(file.lastModified).toLocaleString();
+                    
+                    $('#fileInfo').html(
+                        '<div class="row">' +
+                        '   <div class="col-12 mb-2">' +
+                        '       <strong>@(isRTL ? "اسم الملف:" : "File Name:")</strong><br>' +
+                        '       <span class="text-truncate d-inline-block" style="max-width: 100%">' + fileName + '</span>' +
+                        '   </div>' +
+                        '   <div class="col-4">' +
+                        '       <strong>@(isRTL ? "الحجم:" : "Size:")</strong><br>' +
+                        '       <span>' + fileSize + ' MB</span>' +
+                        '   </div>' +
+                        '   <div class="col-4">' +
+                        '       <strong>@(isRTL ? "النوع:" : "Type:")</strong><br>' +
+                        '       <span>' + file.type + '</span>' +
+                        '   </div>' +
+                        '   <div class="col-4">' +
+                        '       <strong>@(isRTL ? "آخر تعديل:" : "Last Modified:")</strong><br>' +
+                        '       <span>' + lastModified + '</span>' +
+                        '   </div>' +
+                        '</div>'
+                    );
+                    
+                    $('#filePreview').show();
+                } else {
+                    $('#filePreview').hide();
+                }
+            };
+
+            // التحقق من الملف قبل الإرسال
+            $('#importForm').submit(function(e) {
+                var fileInput = $('#file')[0];
+                
+                if (!fileInput.files[0]) {
+                    e.preventDefault();
+                    showToast('@(isRTL ? "الرجاء اختيار ملف Excel" : "Please select an Excel file")', 'error');
+                    return false;
+                }
+                
+                // التحقق من نوع الملف
+                var fileName = fileInput.files[0].name;
+                var fileExt = fileName.split('.').pop().toLowerCase();
+                if (fileExt !== 'xlsx' && fileExt !== 'xls') {
+                    e.preventDefault();
+                    showToast('@(isRTL ? "يجب أن يكون الملف بصيغة Excel (.xlsx أو .xls)" : "File must be in Excel format (.xlsx or .xls)")', 'error');
+                    return false;
+                }
+                
+                // التحقق من حجم الملف (10MB)
+                var fileSize = fileInput.files[0].size;
+                var maxSize = 10 * 1024 * 1024; // 10MB
+                if (fileSize > maxSize) {
+                    e.preventDefault();
+                    showToast('@(isRTL ? "حجم الملف كبير جداً (الحد الأقصى 10 ميجابايت)" : "File size too large (max 10MB)")', 'error');
+                    return false;
+                }
+                
+                // إظهار رسالة التحميل
+                $('#loadingModal').modal('show');
+                
+                // تحديث نص التقدم
+                setTimeout(function() {
+                    $('#progressText').text('@(isRTL ? "جاري معالجة البيانات..." : "Processing data...")');
+                }, 2000);
+                
+                return true;
+            });
+
+            // إعادة تعيين الفورم
+            window.resetForm = function() {
+                $('#filePreview').hide();
+                $('#fileInfo').empty();
+                $('#file').val('');
+                $('#skipFirstRow').prop('checked', true);
+                showToast('@(isRTL ? "تم إعادة تعيين النموذج" : "Form has been reset")', 'info');
+            };
+
+            // إخفاء رسالة التحميل عند تحميل الصفحة
+            $(window).on('load', function() {
+                $('#loadingModal').modal('hide');
+            });
+            
+            // تحميل الإحصائيات
+            function loadStatistics() {
+                $.ajax({
+                    url: '/Admin/GetStatistics',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        if (data) {
+                            $('#categoryCount').text(data.totalCategories || 0);
+                            $('#productCount').text(data.totalProducts || 0);
+                        }
+                    },
+                    error: function() {
+                        console.log('لم يتم تحميل الإحصائيات');
+                    }
+                });
+            }
+        });
+        
+        // دالة لعرض الرسائل
+        function showToast(message, type) {
+            var toastClass = type === 'success' ? 'bg-success' : 
+                            type === 'error' ? 'bg-danger' : 
+                            type === 'warning' ? 'bg-warning' : 'bg-info';
+            
+            var icon = type === 'success' ? 'fa-check-circle' : 
+                      type === 'error' ? 'fa-exclamation-circle' : 
+                      type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+            
+            var toastId = 'toast-' + Date.now();
+            var toast = $('<div id="' + toastId + '" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999">' +
+                         '<div class="toast align-items-center text-white ' + toastClass + ' border-0" role="alert">' +
+                         '<div class="d-flex">' +
+                         '<div class="toast-body">' +
+                         '<i class="fas ' + icon + ' me-2"></i>' + message +
+                         '</div>' +
+                         '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
+                         '</div>' +
+                         '</div>' +
+                         '</div>');
+            
+            $('body').append(toast);
+            var bsToast = new bootstrap.Toast(toast.find('.toast')[0]);
+            bsToast.show();
+            
+            // إزالة الرسالة بعد 5 ثواني
+            setTimeout(function() {
+                $('#' + toastId).remove();
+            }, 5000);
+        }
+        
+        // إغلاق رسالة التحميل عند تغيير الصفحة
+        $(window).on('beforeunload', function() {
+            $('#loadingModal').modal('hide');
+        });
+    </script>
+
+    <style>
+        .toast-container {
+            min-width: 300px;
+        }
+        
+        .toast {
+            min-width: 250px;
+        }
+        
+        #filePreview {
+            transition: all 0.3s ease;
+        }
+        
+        .progress-bar {
+            transition: width 0.6s ease;
+        }
+        
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+        }
+        
+        .list-group-item:first-child {
+            border-top: none;
+        }
+        
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+        
+        .card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1) !important;
+        }
+        
+        .input-group-text {
+            transition: all 0.2s ease;
+        }
+        
+        .input-group:focus-within .input-group-text {
+            background-color: #e9ecef;
+            border-color: #86b7fe;
+        }
+        
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+}

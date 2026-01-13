@@ -1,0 +1,108 @@
+﻿@model CarPartsStore.Models.Category
+
+@{
+    ViewData["Title"] = "إضافة فئة جديدة";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>@ViewData["Title"]
+                        </h4>
+                        <a asp-action="Categories" class="btn btn-light btn-sm">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <form asp-action="AddCategory" id="addCategoryForm">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="card-body">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        
+                        <!-- الاسم العربي -->
+                        <div class="mb-4">
+                            <label asp-for="NameAr" class="form-label fw-bold">
+                                <i class="fas fa-font text-primary me-1"></i>
+                                اسم الفئة بالعربي
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="NameAr" class="form-control form-control-lg" 
+                                   placeholder="أدخل اسم الفئة باللغة العربية" />
+                            <span asp-validation-for="NameAr" class="text-danger small"></span>
+                        </div>
+
+                        <!-- الاسم الإنجليزي -->
+                        <div class="mb-4">
+                            <label asp-for="NameEn" class="form-label fw-bold">
+                                <i class="fas fa-language text-primary me-1"></i>
+                                اسم الفئة بالإنجليزي
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="NameEn" class="form-control form-control-lg" 
+                                   placeholder="Enter category name in English" />
+                            <span asp-validation-for="NameEn" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-light">
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Categories" class="btn btn-secondary">
+                                <i class="fas fa-arrow-right me-1"></i>إلغاء والعودة
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5">
+                                <i class="fas fa-save me-1"></i>حفظ الفئة
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <script>
+        $(document).ready(function() {
+            // التحقق من النموذج قبل الإرسال
+            $('#addCategoryForm').submit(function(e) {
+                var nameAr = $('#NameAr').val().trim();
+                var nameEn = $('#NameEn').val().trim();
+                
+                if (nameAr === '') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'يرجى إدخال اسم الفئة بالعربي',
+                        confirmButtonText: 'حسناً'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (nameEn === '') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'يرجى إدخال اسم الفئة بالإنجليزي',
+                        confirmButtonText: 'حسناً'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+}

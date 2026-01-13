@@ -1,0 +1,173 @@
+﻿@model Company
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "تعديل شركة";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        @(isRTL ? "تعديل الشركة" : "Edit Company")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Edit" id="companyForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="row">
+                            <!-- اسم الشركة بالعربي -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameAr" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "اسم الشركة بالعربي *" : "Company Name (Arabic) *")
+                                </label>
+                                <input asp-for="NameAr" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameAr" class="text-danger small"></span>
+                            </div>
+
+                            <!-- اسم الشركة بالإنجليزي -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameEn" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "Company Name (English) *" : "اسم الشركة بالإنجليزي *")
+                                </label>
+                                <input asp-for="NameEn" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameEn" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- معلومات إضافية -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6><i class="fas fa-info-circle me-2"></i>@(isRTL ? "معلومات الشركة" : "Company Information")</h6>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-car me-1"></i>
+                                                    @(isRTL ? "عدد الموديلات:" : "Models Count:")
+                                                </small>
+                                                <p class="mb-0">
+                                                    <span class="badge bg-info">@Model.CarModels.Count</span>
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-id-badge me-1"></i>
+                                                    @(isRTL ? "رقم الشركة:" : "Company ID:")
+                                                </small>
+                                                <p class="mb-0"><strong>#@Model.Id</strong></p>
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-list me-1"></i>
+                                                    @(isRTL ? "الموديلات المرتبطة:" : "Associated Models:")
+                                                </small>
+                                                <p class="mb-0 small">
+                                                    @if (Model.CarModels.Any())
+                                                    {
+                                                        @string.Join("، ", Model.CarModels.Select(m => m.NameAr))
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">@(isRTL ? "لا توجد موديلات مرتبطة" : "No associated models")</span>
+                                                    }
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- رسائل التحقق -->
+                        @if (ViewData.ModelState.ErrorCount > 0)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                @(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")
+                                <ul class="mb-0 mt-2">
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Admin/Companies" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                                        @(isRTL ? "رجوع للقائمة" : "Back to List")
+                                    </a>
+                                    
+                                    <div>
+                                        <a href="/Admin/CarModels?companyId=@Model.Id" class="btn btn-outline-info me-2">
+                                            <i class="fas fa-car me-2"></i>
+                                            @(isRTL ? "عرض الموديلات" : "View Models")
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger me-2" 
+                                                onclick="deleteCompany(@Model.Id)">
+                                            <i class="fas fa-trash me-2"></i>
+                                            @(isRTL ? "حذف الشركة" : "Delete Company")
+                                        </button>
+                                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ التعديلات" : "Save Changes")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // تعطيل زر الإرسال بعد النقر لمنع النقر المتعدد
+            $('#companyForm').submit(function() {
+                $('#submitBtn').prop('disabled', true);
+                $('#submitBtn').html('<i class="fas fa-spinner fa-spin me-2"></i> @(isRTL ? "جاري الحفظ..." : "Saving...")');
+            });
+        });
+        
+        function deleteCompany(companyId) {
+            if (confirm('@(isRTL ? "هل أنت متأكد من حذف هذه الشركة؟" : "Are you sure you want to delete this company?")')) {
+                $.ajax({
+                    url: '/Admin/Companies/Delete/' + companyId,
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.href = '/Admin/Companies';
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('@(isRTL ? "حدث خطأ في الاتصال" : "Connection error")');
+                    }
+                });
+            }
+        }
+    </script>
+}

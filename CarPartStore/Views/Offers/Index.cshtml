@@ -1,0 +1,211 @@
+﻿@using System.Globalization
+@{
+    var currentLang = CultureInfo.CurrentCulture.Name;
+}
+@model IEnumerable<CarPartStore.Models.Offers>
+@{
+    ViewData["Title"] = "عروض قطع الغيار";
+    Layout = null;
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<!DOCTYPE html>
+<html lang="@currentLang" dir="@(isRTL ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/offers.css">
+</head>
+<body>
+    <!-- زر العودة للرئيسية -->
+    <a href="/" class="home-btn" title="@(currentLang == "ar" ? "الرئيسية" : "Home")">
+        <i class="fas fa-home"></i>
+    </a>
+
+    <!-- عنوان الصفحة -->
+    <div class="special-offers-header">
+        <h1 class="special-title">
+            <i class="fas fa-crown"></i>
+            @(currentLang == "ar" ? "عروض خاصة" : "Special Offers")
+            <i class="fas fa-crown"></i>
+        </h1>
+        <p class="special-subtitle">
+            @(currentLang == "ar" 
+                ? "استمتع بأفضل العروض الحصرية على قطع الغيار الأصلية بأسعار لا تقارن"
+                : "Enjoy exclusive offers on original spare parts at unbeatable prices")
+        </p>
+    </div>
+
+    <!-- عرض البطاقات -->
+    <div class="offers-grid">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var offer in Model)
+            {
+                var expireDate = offer.ExpireAt.Date;
+                var today = DateTime.Now.Date;
+                var isExpired = expireDate < today;
+                var timeLeft = offer.ExpireAt - DateTime.Now;
+                var product = offer.Product;
+                var discountPercentage = offer.DiscountPercent;
+                var cardClass = isExpired ? "offer-card expired-card" : "offer-card";
+
+                <div class="@cardClass" data-expiry="@offer.ExpireAt.ToString("yyyy-MM-dd HH:mm:ss")">
+                    <div class="offer-ribbon">
+                        @(currentLang == "ar" ? "خصم" : "SAVE") @discountPercentage%
+                    </div>
+
+                    <div class="offer-image-container">
+                        @if (!string.IsNullOrEmpty(product?.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.NameAr" class="offer-image" 
+                                 data-product-id="@product.Id" />
+                        }
+                        else
+                        {
+                            <!-- صورة العرض الخاص الافتراضية -->
+                            <div class="default-offer-image">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="offer-content">
+                        <div class="offer-header">
+                            <h3 class="offer-name">
+                                <i class="fas fa-car car-icon"></i>
+                                @(currentLang == "ar" ? product?.NameAr : product?.NameEn)
+                            </h3>
+                            <div class="discount-badge">
+                                -@discountPercentage%
+                            </div>
+                        </div>
+
+                        <div class="offer-details">
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fas fa-hashtag"></i>
+                                    @(currentLang == "ar" ? "رقم القطعة" : "Part No.")
+                                </span>
+                                <span class="detail-value">@product?.PartNumber</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    @(currentLang == "ar" ? "ينتهي في" : "Expires")
+                                </span>
+                                <span class="detail-value expiry-date">@offer.ExpireAt.ToString("yyyy/MM/dd HH:mm")</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fas fa-bolt"></i>
+                                    @(currentLang == "ar" ? "الحالة" : "Status")
+                                </span>
+                                <span class="detail-value status-text">
+                                    @if (isExpired)
+                                    {
+                                        <span class="expired-badge">
+                                            <i class="fas fa-clock"></i>
+                                            @(currentLang == "ar" ? "منتهي" : "Expired")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="active-status">
+                                            <i class="fas fa-check-circle"></i>
+                                            @(currentLang == "ar" ? "نشط" : "Active")
+                                        </span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+
+                        @if (!isExpired)
+                        {
+                            <div class="countdown-timer" data-expiry="@offer.ExpireAt.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                <i class="fas fa-hourglass-half"></i>
+                                <span class="time-left">
+                                    @{
+                                        var days = timeLeft.Days;
+                                        var hours = timeLeft.Hours;
+                                        var minutes = timeLeft.Minutes;
+                                        
+                                        if (days > 0)
+                                        {
+                                            @(currentLang == "ar" 
+                                                ? $"{days} يوم {hours} ساعة متبقة" 
+                                                : $"{days} day(s) {hours} hour(s) left")
+                                        }
+                                        else if (hours > 0)
+                                        {
+                                            @(currentLang == "ar" 
+                                                ? $"{hours} ساعة {minutes} دقيقة متبقية" 
+                                                : $"{hours} hour(s) {minutes} minute(s) left")
+                                        }
+                                        else
+                                        {
+                                            @(currentLang == "ar" 
+                                                ? $"{minutes} دقيقة متبقية" 
+                                                : $"{minutes} minute(s) left")
+                                        }
+                                    }
+                                </span>
+                            </div>
+                        }
+
+                        <div class="offer-footer">
+                            @if (!isExpired && product != null)
+                            {
+                                <div class="quantity-controls">
+                                    <button class="qty-btn minus">−</button>
+                                    <input type="number" class="qty-input" value="1" min="1" max="99">
+                                    <button class="qty-btn plus">+</button>
+                                </div>
+                                
+                                <button class="add-to-cart-btn" 
+                                        data-offer-id="@offer.Id" 
+                                        data-product-id="@product.Id">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span class="btn-text">
+                                        @(currentLang == "ar" ? "أضف إلى السلة" : "Add to Cart")
+                                    </span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="expired-offer-btn" disabled>
+                                    <i class="fas fa-times-circle"></i>
+                                    <span class="btn-text">
+                                        @(currentLang == "ar" ? "العرض منتهي" : "Offer Expired")
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- حالة عدم وجود عروض -->
+            <div class="no-offers-container">
+                <div class="special-offer-icon">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <h2 class="no-offers-title">
+                    @(currentLang == "ar" ? "لا توجد عروض حالياً" : "No Offers Available")
+                </h2>
+                <p class="no-offers-text">
+                    @(currentLang == "ar" 
+                        ? "نعتذر، لا توجد عروض متاحة حالياً. قم بزيارتنا لاحقاً للاستفادة من عروضنا الحصرية على قطع الغيار."
+                        : "Sorry, there are no offers available at the moment. Please visit us later to benefit from our exclusive spare parts offers.")
+                </p>
+            </div>
+        }
+    </div>
+
+    <script src="~/js/offers.js"></script>
+</body>
+</html>

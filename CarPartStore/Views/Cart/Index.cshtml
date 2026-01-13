@@ -1,0 +1,222 @@
+﻿@using CarPartsStore.Models
+@model List<CartItem>
+@{
+    ViewData["Title"] = "سلة المشتريات";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+        ViewData["HideFooter"] = true; // إضافة هذا السطر
+
+}
+
+<!-- إضافة ملف CSS -->
+<link rel="stylesheet" href="~/css/cart-responsive.css">
+
+<div class="container mt-4 cart-container">
+     @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <h2 class="mb-4">@(isRTL ? "سلة المشتريات" : "Shopping Cart")</h2>
+    
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 empty-cart">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h4>@(isRTL ? "السلة فارغة" : "Your cart is empty")</h4>
+            <p class="text-muted">@(isRTL ? "لم تقم بإضافة أي قطع غيار بعد" : "You haven't added any parts yet")</p>
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-shopping-bag me-2"></i>
+                @(isRTL ? "تسوق الآن" : "Shop Now")
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card cart-table-container">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>@(isRTL ? "المنتج" : "Product")</th>
+                                        <th>@(isRTL ? "رقم القطعة" : "Part Number")</th>
+                                        <th>@(isRTL ? "الكمية" : "Quantity")</th>
+                                        <th>@(isRTL ? "الإجراءات" : "Actions")</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr data-product-id="@item.ProductId">
+                                            <td data-label="@(isRTL ? "المنتج" : "Product")">
+                                                <strong>@(isRTL ? item.NameAr : item.NameEn)</strong>
+                                            </td>
+                                            <td data-label="@(isRTL ? "رقم القطعة" : "Part Number")">
+                                                @item.PartNumber
+                                            </td>
+                                            <td data-label="@(isRTL ? "الكمية" : "Quantity")">
+                                                <div class="quantity-control" style="max-width: 150px;">
+                                                    <button class="btn btn-outline-secondary quantity-btn quantity-minus" 
+                                                            type="button">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="text" 
+                                                           class="form-control text-center quantity-input" 
+                                                           value="@item.Quantity" 
+                                                           min="1"
+                                                           max="999"
+                                                           data-product-id="@item.ProductId">
+                                                    <button class="btn btn-outline-secondary quantity-btn quantity-plus" 
+                                                            type="button">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-danger btn-sm" 
+                                                        onclick="removeFromCart(@item.ProductId)">
+                                                    <i class="fas fa-trash"></i>
+                                                    @(isRTL ? "حذف" : "Remove")
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+    <div class="card order-summary">
+        <div class="card-body">
+            <h5 class="card-title">@(isRTL ? "معلومات الطلب" : "Order Information")</h5>
+            
+            <div class="mb-3 total-items">
+                <label class="form-label">@(isRTL ? "إجمالي القطع" : "Total Items")</label>
+                <div class="h4 text-white">@Model.Sum(item => item.Quantity)</div>
+            </div>
+            
+            <!-- حقل الاسم -->
+            <div class="mb-3 name-input-group">
+                <label for="customerName" class="form-label">
+                    @(isRTL ? "الاسم الكامل *" : "Full Name *")
+                </label>
+                <input type="text" class="form-control" id="customerName" 
+                       placeholder="@(isRTL ? "أدخل اسمك الكامل" : "Enter your full name")" 
+                       required>
+            </div>
+            
+            <!-- حقل رقم الهاتف -->
+            <div class="mb-4 phone-input-group">
+                <label for="phoneNumber" class="form-label">
+                    @(isRTL ? "رقم الهاتف *" : "Phone Number *")
+                </label>
+                <input type="tel" class="form-control" id="phoneNumber" 
+                       placeholder="@(isRTL ? "05XXXXXXXX" : "05XXXXXXXX")" required>
+                <div class="form-text">
+                    @(isRTL ? "سيتم التواصل معك على هذا الرقم" : "We'll contact you on this number")
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <!-- التعديل: إزالة الأيقونة واسم الزر -->
+                <button class="btn btn-success btn-lg export-btn" onclick="exportCart()">
+                    @(isRTL ? "طلب عرض سعر" : "Request for Quotation")
+                </button>
+                
+                <a href="/" class="btn btn-outline-primary continue-shopping">
+                    <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                    @(isRTL ? "متابعة التسوق" : "Continue Shopping")
+                </a>
+            </div>
+            
+            <!-- التعديل: عنصر فارغ تماماً بدون أي تنسيق -->
+<div class="order-summary-wrapper">
+    <div class="card order-summary">
+        <!-- محتوى order-summary -->
+    </div>
+    <div class="sticky-spacer"></div> <!-- عنصر إضافي للمساحة -->
+</div>        </div>
+    </div>
+</div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <!-- إضافة ملف JavaScript -->
+    <script src="~/js/cart-responsive.js"></script>
+    
+    <script>
+        function removeFromCart(productId) {
+            if (confirm('@(isRTL ? "هل تريد حذف هذا المنتج من السلة؟" : "Remove this item from cart?")')) {
+                $.post('/Cart/RemoveFromCart', {
+                    productId: productId
+                }, function(response) {
+                    if (response.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+        
+        function exportCart() {
+            var customerName = $('#customerName').val();
+            var phoneNumber = $('#phoneNumber').val();
+            
+            if (!customerName || customerName.trim() === '') {
+                alert('@(isRTL ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name")');
+                $('#customerName').focus();
+                return;
+            }
+            
+            if (!phoneNumber) {
+                alert('@(isRTL ? "الرجاء إدخال رقم الهاتف" : "Please enter phone number")');
+                $('#phoneNumber').focus();
+                return;
+            }
+            
+            // تحقق من صحة رقم الهاتف (رقم سعودي مثال: 05XXXXXXXX)
+            var phonePattern = /^05\d{8}$/;
+            if (!phonePattern.test(phoneNumber)) {
+                alert('@(isRTL ? "رقم الهاتف غير صحيح. يجب أن يكون 05XXXXXXXX (10 أرقام)" : "Invalid phone number. Must be 05XXXXXXXX (10 digits)")');
+                $('#phoneNumber').focus();
+                return;
+            }
+            
+            // Submit form to export
+            var form = $('<form>', {
+                method: 'POST',
+                action: '/Cart/ExportCart'
+            }).append($('<input>', {
+                type: 'hidden',
+                name: 'customerName',
+                value: customerName
+            })).append($('<input>', {
+                type: 'hidden',
+                name: 'phoneNumber',
+                value: phoneNumber
+            }));
+            
+            $('body').append(form);
+            form.submit();
+        }
+
+    </script>
+}

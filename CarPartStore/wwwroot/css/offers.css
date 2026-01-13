@@ -1,0 +1,624 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #dc2626;
+    --accent: #10b981;
+    --gold: #f59e0b;
+    --dark: #1e293b;
+    --light: #f8fafc;
+    --gray: #64748b;
+    --white: #ffffff;
+    --success: #10b981;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-gold: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --shadow: 0 10px 40px rgba(0,0,0,0.1);
+    --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+    --shadow-light: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--dark);
+}
+
+/* زر العودة للرئيسية */
+.home-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: var(--white);
+    color: var(--primary);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: var(--shadow-light);
+    z-index: 100;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+    .home-btn:hover {
+        transform: scale(1.1);
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+
+/* عنوان الصفحة */
+.special-offers-header {
+    text-align: center;
+    margin: 40px auto 50px;
+    position: relative;
+    max-width: 800px;
+    padding: 0 20px;
+}
+
+.special-title {
+    font-size: 3.5rem;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 15px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+    .special-title i {
+        font-size: 2.5rem;
+        animation: pulse 2s infinite;
+    }
+
+.special-subtitle {
+    font-size: 1.2rem;
+    color: var(--gray);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* شبكة العروض */
+.offers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* بطاقة العرض */
+.offer-card {
+    background: var(--white);
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    height: 480px;
+    display: flex;
+    flex-direction: column;
+}
+
+    .offer-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: var(--shadow-hover);
+    }
+
+/* شريط الخصم */
+.offer-ribbon {
+    position: absolute;
+    top: 20px;
+    right: -40px;
+    background: var(--secondary);
+    color: white;
+    padding: 8px 40px;
+    transform: rotate(45deg);
+    font-weight: 700;
+    font-size: 0.9rem;
+    z-index: 3;
+    box-shadow: 0 2px 15px rgba(220, 38, 38, 0.3);
+}
+
+/* حاوية الصورة */
+.offer-image-container {
+    height: 220px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(45deg, #1e293b, #334155);
+}
+
+.default-offer-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+}
+
+    .default-offer-image i {
+        font-size: 5rem;
+        color: rgba(255, 255, 255, 0.2);
+    }
+
+.offer-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.offer-card:hover .offer-image {
+    transform: scale(1.1);
+}
+
+/* محتوى البطاقة */
+.offer-content {
+    padding: 25px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.offer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    gap: 10px;
+}
+
+.offer-name {
+    font-size: 1.4rem;
+    color: var(--dark);
+    font-weight: 700;
+    flex-grow: 1;
+    line-height: 1.4;
+}
+
+.car-icon {
+    color: var(--primary);
+    margin-left: 8px;
+}
+
+.discount-badge {
+    background: var(--gradient-gold);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-width: 70px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* تفاصيل العرض */
+.offer-details {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 15px;
+    margin: 15px 0;
+    border-right: 4px solid var(--accent);
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .detail-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+.detail-label {
+    color: var(--gray);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-value {
+    color: var(--dark);
+    font-weight: 600;
+}
+
+/* الحالة */
+.expired-badge {
+    background: var(--gray);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.active-status {
+    color: var(--accent);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* المؤقت العد التنازلي */
+.countdown-timer {
+    background: var(--gradient-success);
+    color: white;
+    padding: 10px;
+    border-radius: 15px;
+    margin: 15px 0;
+    text-align: center;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* تذييل البطاقة */
+.offer-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+/* عناصر التحكم في الكمية */
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 8px;
+    border-radius: 50px;
+}
+
+.qty-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+    .qty-btn:hover {
+        background: var(--primary-dark);
+        transform: scale(1.1);
+    }
+
+.qty-input {
+    width: 50px;
+    height: 36px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    font-size: 1.1rem;
+    outline: none;
+}
+
+/* أزرار الإجراءات */
+.add-to-cart-btn {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    flex-grow: 1;
+    min-height: 50px;
+}
+
+    .add-to-cart-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .add-to-cart-btn:active {
+        transform: translateY(0);
+    }
+
+.expired-offer-btn {
+    background: var(--gray);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-grow: 1;
+    min-height: 50px;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.btn-text {
+    font-size: 0.95rem;
+}
+
+/* حالة عدم وجود عروض */
+.no-offers-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    padding: 40px;
+    grid-column: 1 / -1;
+}
+
+.special-offer-icon {
+    font-size: 6rem;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+}
+
+.no-offers-title {
+    font-size: 2.5rem;
+    color: var(--dark);
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.no-offers-text {
+    color: var(--gray);
+    font-size: 1.1rem;
+    max-width: 500px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* البطاقات المنتهية */
+.expired-card {
+    opacity: 0.7;
+    filter: grayscale(30%);
+}
+
+    .expired-card:hover {
+        transform: none;
+        box-shadow: var(--shadow);
+    }
+
+/* أنيميشن */
+@keyframes floatIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.offer-card {
+    animation: floatIn 0.6s ease forwards;
+    opacity: 0;
+}
+
+    .offer-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .offer-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .offer-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .offer-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .offer-card:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+/* أنيميشن الإشعارات */
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+/* تصميم متجاوب */
+@media (max-width: 1200px) {
+    .offers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .special-title {
+        font-size: 2.8rem;
+    }
+
+    .offer-card {
+        height: 460px;
+    }
+}
+
+@media (max-width: 768px) {
+    .special-title {
+        font-size: 2.5rem;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+        .special-title i {
+            font-size: 2rem;
+        }
+
+    .offers-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    .offer-card {
+        max-width: 400px;
+        margin: 0 auto;
+        height: auto;
+        min-height: 450px;
+    }
+
+    .offer-footer {
+        flex-direction: column;
+    }
+
+    .quantity-controls {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .add-to-cart-btn,
+    .expired-offer-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    body {
+        padding: 10px;
+    }
+
+    .special-title {
+        font-size: 2rem;
+    }
+
+    .special-subtitle {
+        font-size: 1rem;
+    }
+
+    .home-btn {
+        top: 15px;
+        left: 15px;
+        width: 45px;
+        height: 45px;
+        font-size: 1.1rem;
+    }
+
+    .offer-name {
+        font-size: 1.2rem;
+    }
+
+    .btn-text {
+        font-size: 0.9rem;
+    }
+
+    .no-offers-title {
+        font-size: 2rem;
+    }
+
+    .no-offers-text {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .special-title {
+        font-size: 1.8rem;
+    }
+
+    .offer-card {
+        height: auto;
+        min-height: 420px;
+    }
+
+    .offer-content {
+        padding: 20px;
+    }
+
+    .discount-badge {
+        font-size: 1rem;
+        padding: 6px 12px;
+    }
+}

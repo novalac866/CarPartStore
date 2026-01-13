@@ -1,0 +1,469 @@
+﻿@model List<System.IO.FileInfo>
+@{
+    ViewData["Title"] = "طلبات قطع الغيار";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- رسائل -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mt-3" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- البطاقة الرئيسية -->
+    <div class="card shadow border-0 mt-4">
+        <div class="card-header bg-gradient-primary py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0 text-white">
+                        <i class="fas fa-file-excel me-2"></i>
+                        إدارة طلبات قطع الغيار
+                    </h5>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-sm btn-light" onclick="location.reload()">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- إحصائيات سريعة -->
+        <div class="card-body py-3 border-bottom">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card bg-info bg-opacity-10 border-info">
+                        <div class="card-body py-2">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-file-excel fa-2x text-info"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0 text-info">إجمالي الطلبات</h6>
+                                    <h4 class="mb-0">@ViewBag.TotalOrders</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card bg-warning bg-opacity-10 border-warning">
+                        <div class="card-body py-2">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-clock fa-2x text-warning"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0 text-warning">طلبات جديدة</h6>
+                                    <h4 class="mb-0">@ViewBag.NewOrdersCount</h4>
+                                    <small class="text-muted">آخر 24 ساعة</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card bg-success bg-opacity-10 border-success">
+                        <div class="card-body py-2">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-folder fa-2x text-success"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0 text-success">حجم التخزين</h6>
+                                    <h4 class="mb-0">
+                                        @{
+                                            var totalSize = Model.Sum(f => f.Length) / 1024 / 1024;
+                                            @(totalSize > 0 ? totalSize + " MB" : "0 MB")
+                                        }
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الطلبات -->
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">لا توجد طلبات حالياً</h4>
+                    <p class="text-muted">لم يتم إرسال أي طلبات جديدة</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="50" class="text-center">#</th>
+                                <th>اسم الملف / العميل</th>
+                                <th>رقم الهاتف</th>
+                                <th>التاريخ والوقت</th>
+                                <th>الحجم</th>
+                                <th width="200" class="text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                var file = Model[i];
+                                var parts = file.Name.Replace(".xlsx", "").Split('_');
+                                var customerName = parts.Length > 1 ? parts[1] : "غير معروف";
+                                var phoneNumber = parts.Length > 2 ? parts[2] : "غير معروف";
+                                var isNew = file.CreationTime > DateTime.Now.AddDays(-1);
+                                
+                                <tr>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">@(i + 1)</span>
+                                        @if (isNew)
+                                        {
+                                            <span class="badge bg-danger ms-1" title="جديد">ج</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0">
+                                                <i class="fas fa-file-excel text-success fs-5 me-2"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-0 fs-6">@customerName</h6>
+                                                <small class="text-muted">@file.Name</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+
+                                        @{
+                                                var waNumber = phoneNumber;
+
+                                                if (!string.IsNullOrEmpty(phoneNumber))
+                                                {
+                                                    // إذا الرقم يبدأ بـ 0 نحذفه ونضيف مفتاح السعودية
+                                                    if (phoneNumber.StartsWith("0"))
+                                                    {
+                                                        waNumber = "966" + phoneNumber.Substring(1);
+                                                    }
+                                                    // إذا لم يبدأ بمفتاح دولة، نضيفه مباشرة
+                                                    else if (!phoneNumber.StartsWith("966"))
+                                                    {
+                                                        waNumber = "966" + phoneNumber;
+                                                    }
+                                                }
+                                            }
+
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-phone text-primary me-2"></i>
+                                            <div>
+                                                <a href="https://wa.me/@waNumber" target="_blank" class="text-decoration-none text-success">
+                                                    <i class="fab fa-whatsapp me-1"></i>
+                                                    @phoneNumber
+                                                </a>
+                                                <br>
+                                                <button class="btn btn-link btn-sm p-0" onclick="copyPhone('@phoneNumber')" title="نسخ الرقم">
+                                                    <i class="fas fa-copy text-muted"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-nowrap">
+                                            <strong>@file.CreationTime.ToString("yyyy/MM/dd")</strong>
+                                            <br>
+                                            <small class="text-muted">@file.CreationTime.ToString("HH:mm")</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@(file.Length / 1024) KB</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <!-- زر معاينة -->
+                                            <button type="button" 
+                                                    class="btn btn-outline-info"
+                                                    onclick="viewOrderDetails('@file.Name')"
+                                                    title="معاينة">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            
+                                            <!-- زر تحميل -->
+                                            <a href="/AdminOrder/Download?fileName=@Uri.EscapeDataString(file.Name)" 
+                                               class="btn btn-outline-success"
+                                               title="تحميل">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            
+                                            <!-- زر الاتصال -->
+
+                                            
+
+
+                                            <a href="https://wa.me/@waNumber"
+                                               target="_blank"
+                                               class="btn btn-outline-success"
+                                               title="واتساب">
+                                                <i class="fab fa-whatsapp"></i>
+                                            </a>
+
+                                            
+                                            <!-- زر حذف -->
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger"
+                                                    onclick="deleteOrder('@file.Name', '@customerName.Replace("'", "\\'")')"
+                                                    title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <!-- تذييل البطاقة -->
+        <div class="card-footer">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <button class="btn btn-sm btn-outline-warning" onclick="deleteOldOrders()">
+                        <i class="fas fa-trash-alt me-1"></i>
+                        حذف الطلبات القديمة
+                    </button>
+                </div>
+                <div>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        جميع الملفات محفوظة في: /wwwroot/orders/
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal لعرض تفاصيل الطلب -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-excel me-2"></i>
+                    تفاصيل الطلب
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetails">
+                <!-- سيتم تعبئة المحتوى بواسطة JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    إغلاق
+                </button>
+                <button type="button" class="btn btn-primary" onclick="downloadCurrentOrder()">
+                    <i class="fas fa-download me-1"></i>
+                    تحميل الملف
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // متغير لحفظ اسم الملف الحالي
+        let currentOrderFile = '';
+        
+        // معاينة تفاصيل الطلب
+        function viewOrderDetails(fileName) {
+            currentOrderFile = fileName;
+            
+            $.ajax({
+                url: '@Url.Action("GetOrderInfo", "AdminOrder")',
+                type: 'POST',
+                data: { fileName: fileName },
+                success: function(response) {
+                    if (response.success) {
+                        const info = response.data;
+                        
+                        const modalContent = `
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-primary">
+                                                <i class="fas fa-user me-2"></i>
+                                                معلومات العميل
+                                            </h6>
+                                            <p><strong>الاسم:</strong> ${info.customerName}</p>
+                                            <p><strong>رقم الهاتف:</strong> 
+                                                <a href="tel:${info.phoneNumber}" class="text-decoration-none">
+                                                    <i class="fas fa-phone me-1"></i>${info.phoneNumber}
+                                                </a>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-success">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-success">
+                                                <i class="fas fa-file-excel me-2"></i>
+                                                معلومات الملف
+                                            </h6>
+                                            <p><strong>اسم الملف:</strong> ${info.fileName}</p>
+                                            <p><strong>التاريخ:</strong> ${info.orderDate}</p>
+                                            <p><strong>الحجم:</strong> ${info.fileSize}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                يمكنك تحميل ملف Excel لعرض قائمة قطع الغيار المطلوبة
+                            </div>
+                        `;
+                        
+                        $('#orderDetails').html(modalContent);
+                        const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+                        modal.show();
+                    } else {
+                        alert(response.message || 'حدث خطأ في جلب المعلومات');
+                    }
+                },
+                error: function() {
+                    alert('حدث خطأ في الاتصال بالخادم');
+                }
+            });
+        }
+        
+        // تحميل الملف الحالي
+        function downloadCurrentOrder() {
+            if (currentOrderFile) {
+                window.location.href = '@Url.Action("Download", "AdminOrder")?fileName=' + encodeURIComponent(currentOrderFile);
+            }
+        }
+        
+        // حذف طلب
+        function deleteOrder(fileName, customerName) {
+            if (confirm(`هل تريد حذف طلب ${customerName}؟`)) {
+                $.ajax({
+                    url: '@Url.Action("Delete", "AdminOrder")',
+                    type: 'POST',
+                    data: { fileName: fileName },
+                    success: function(response) {
+                        if (response.success) {
+                            showToast('success', response.message);
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            showToast('error', response.message);
+                        }
+                    },
+                    error: function() {
+                        showToast('error', 'حدث خطأ في الاتصال');
+                    }
+                });
+            }
+        }
+        
+        // نسخ رقم الهاتف
+        function copyPhone(phone) {
+            navigator.clipboard.writeText(phone).then(function() {
+                showToast('success', 'تم نسخ الرقم');
+            }).catch(function() {
+                showToast('error', 'فشل نسخ الرقم');
+            });
+        }
+        
+        // حذف الطلبات القديمة
+        function deleteOldOrders() {
+            if (confirm('هل تريد حذف جميع الطلبات الأقدم من 30 يوم؟')) {
+                $.ajax({
+                    url: '@Url.Action("DeleteOldOrders", "AdminOrder")',
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            showToast('success', response.message);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('error', response.message);
+                        }
+                    },
+                    error: function() {
+                        showToast('error', 'حدث خطأ في الاتصال');
+                    }
+                });
+            }
+        }
+        
+        // دالة لعرض Toast
+        function showToast(type, message) {
+            // إزالة أي Toast سابق
+            $('.toast-container').remove();
+            
+            const toastClass = type === 'success' ? 'bg-success' : 'bg-danger';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            const toastHtml = `
+                <div class="toast-container position-fixed top-0 end-0 p-3">
+                    <div class="toast ${toastClass} text-white" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="fas ${icon} me-2"></i>
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(toastHtml);
+            $('.toast').toast('show');
+            
+            // إزالة تلقائية بعد 3 ثوان
+            setTimeout(() => {
+                $('.toast').toast('hide');
+            }, 3000);
+        }
+        
+        // تهيئة الـ Bootstrap Toast
+        $(document).ready(function() {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+                // Toast جاهز للاستخدام
+            }
+        });
+    </script>
+}

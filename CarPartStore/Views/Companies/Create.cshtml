@@ -1,0 +1,110 @@
+﻿
+@model Company
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "إضافة شركة جديدة";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        @(isRTL ? "إضافة شركة جديدة" : "Add New Company")
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-action="Create" id="companyForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <!-- اسم الشركة بالعربي -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameAr" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "اسم الشركة بالعربي *" : "Company Name (Arabic) *")
+                                </label>
+                                <input asp-for="NameAr" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameAr" class="text-danger small"></span>
+                                <div class="form-text">@(isRTL ? "مثال: تويوتا" : "Example: Toyota")</div>
+                            </div>
+
+                            <!-- اسم الشركة بالإنجليزي -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="NameEn" class="form-label">
+                                    <i class="fas fa-font me-1"></i>
+                                    @(isRTL ? "Company Name (English) *" : "اسم الشركة بالإنجليزي *")
+                                </label>
+                                <input asp-for="NameEn" class="form-control" required maxlength="100">
+                                <span asp-validation-for="NameEn" class="text-danger small"></span>
+                                <div class="form-text">@(isRTL ? "مثال: Toyota" : "Example: Toyota")</div>
+                            </div>
+                        </div>
+
+                        <!-- رسائل التحقق -->
+                        @if (ViewData.ModelState.ErrorCount > 0)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                @(isRTL ? "الرجاء تصحيح الأخطاء التالية:" : "Please correct the following errors:")
+                                <ul class="mb-0 mt-2">
+                                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <!-- أزرار -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="/Admin/Companies" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-@(isRTL ? "right" : "left") me-2"></i>
+                                        @(isRTL ? "رجوع للقائمة" : "Back to List")
+                                    </a>
+                                    
+                                    <div>
+                                        <button type="reset" class="btn btn-outline-danger me-2" id="resetBtn">
+                                            <i class="fas fa-redo me-2"></i>
+                                            @(isRTL ? "إعادة تعيين" : "Reset")
+                                        </button>
+                                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                                            <i class="fas fa-save me-2"></i>
+                                            @(isRTL ? "حفظ الشركة" : "Save Company")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        $(document).ready(function() {
+            // تعطيل زر الإرسال بعد النقر لمنع النقر المتعدد
+            $('#companyForm').submit(function() {
+                $('#submitBtn').prop('disabled', true);
+                $('#submitBtn').html('<i class="fas fa-spinner fa-spin me-2"></i> @(isRTL ? "جاري الحفظ..." : "Saving...")');
+            });
+            
+            // زر إعادة التعيين
+            $('#resetBtn').click(function() {
+                if (confirm('@(isRTL ? "هل تريد إعادة تعيين جميع الحقول؟" : "Do you want to reset all fields?")')) {
+                    $('#companyForm')[0].reset();
+                }
+            });
+        });
+    </script>
+}

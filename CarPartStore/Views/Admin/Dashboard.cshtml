@@ -1,0 +1,445 @@
+﻿@model IEnumerable<Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "لوحة التحكم";
+    var totalProducts = ViewBag.TotalProducts ?? 0;
+    var totalCategories = ViewBag.TotalCategories ?? 0;
+    var totalCompanies = ViewBag.TotalCompanies ?? 0;
+    var totalCarModels = ViewBag.TotalCarModels ?? 0;
+    var recentProducts = ViewBag.RecentProducts as List<Product> ?? new List<Product>();
+}
+
+<!-- بعد العنوان مباشرة -->
+<div class="container-fluid mt-4">
+    @Html.AntiForgeryToken()
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        لوحة التحكم
+                    </h2>
+                    <p class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        نظرة عامة على متجر قطع الغيار
+                    </p>
+                </div>
+                <div>
+                    <!-- زر طلبات الغيار -->
+                    <a href="/AdminOrder/Index" class="btn btn-danger">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        طلبات الغيار
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- بطاقات الإحصائيات -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                إجمالي المنتجات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalProducts">@totalProducts</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                إجمالي التصنيفات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@totalCategories</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tags fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                إجمالي الشركات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalCompanies">@totalCompanies</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-industry fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                إجمالي الموديلات
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalCarModels">@totalCarModels</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-car fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- إجراءات سريعة -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-bolt me-2"></i>
+                        إجراءات سريعة
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/AddProduct" class="btn btn-success w-100">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                إضافة منتج
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/Companies" class="btn btn-warning w-100">
+                                <i class="fas fa-industry me-2"></i>
+                                إدارة الشركات
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/CarModels" class="btn btn-info w-100">
+                                <i class="fas fa-car me-2"></i>
+                                إدارة الموديلات
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/Products" class="btn btn-primary w-100">
+                                <i class="fas fa-boxes me-2"></i>
+                                إدارة المنتجات
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/ImportExcel" class="btn btn-info w-100">
+                                <i class="fas fa-file-excel me-2"></i>
+                                استيراد إكسل
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/ExportProducts" class="btn btn-warning w-100">
+                                <i class="fas fa-file-export me-2"></i>
+                                تصدير المنتجات
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Settings/Index" class="btn btn-dark w-100">
+                                <i class="fas fa-cog me-2"></i>
+                                إعدادات النظام
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Admin/ExportTemplate" class="btn btn-secondary w-100">
+                                <i class="fas fa-download me-2"></i>
+                                تحميل نموذج
+                            </a>
+                        </div>
+                        
+                        <!-- الزر الجديد: طلبات قطع الغيار -->
+                        <div class="col-md-3 mb-3">
+                            <a href="/AdminOrder/Index" class="btn btn-danger w-100">
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                طلبات الغيار
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أحدث المنتجات -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-history me-2"></i>
+                        أحدث المنتجات المضافة
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (!recentProducts.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">لا توجد منتجات بعد</h5>
+                            <a href="/Admin/AddProduct" class="btn btn-primary mt-3">
+                                <i class="fas fa-plus me-2"></i>
+                                أضف أول منتج
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>رقم القطعة</th>
+                                        <th>اسم المنتج</th>
+                                        <th>التصنيف</th>
+                                        <th>الموديل</th>
+                                        <th>تاريخ الإضافة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in recentProducts)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-dark">@product.PartNumber</span>
+                                            </td>
+                                            <td>
+                                                <strong>@product.NameAr</strong>
+                                            </td>
+                                            <td>
+                                                @if (product.Category != null)
+                                                {
+                                                    <span class="badge bg-info">@product.Category.NameAr</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (product.CarModel != null)
+                                                {
+                                                    <small>@product.CarModel.NameAr</small>
+                                                    <br>
+                                                    <small class="text-muted">(@product.CarModel.Company?.NameAr)</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small>@product.CreatedDate.ToString("yyyy/MM/dd HH:mm")</small>
+                                            </td>
+                                            <td>
+                                                <a href="/Admin/EditProduct/@product.Id" class="btn btn-sm btn-outline-primary me-1">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                               
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(@product.Id)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        @if (Model.Count() > 5)
+                        {
+                            <div class="text-center mt-3">
+                                <a href="/Admin/Products" class="btn btn-outline-primary">
+                                    <i class="fas fa-list me-2"></i>
+                                    عرض جميع المنتجات
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات النظام -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-server me-2"></i>
+                        معلومات النظام
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3 text-center h-100">
+                                <i class="fas fa-calendar-alt fa-2x text-primary mb-2"></i>
+                                <h6>تاريخ اليوم</h6>
+                                <p class="mb-0">@DateTime.Now.ToString("yyyy/MM/dd")</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3 text-center h-100">
+                                <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                                <h6>الوقت الحالي</h6>
+                                <p class="mb-0">@DateTime.Now.ToString("hh:mm tt")</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3 text-center h-100">
+                                <i class="fas fa-user fa-2x text-warning mb-2"></i>
+                                <h6>مسؤول النظام</h6>
+                                <p class="mb-0">@Context.Session.GetString("AdminUser") ?? "Admin"</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3 text-center h-100">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h6>حالة النظام</h6>
+                                <p class="mb-0 text-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    نشط
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // تحديث الإحصائيات بشكل دوري
+        function updateStatistics() {
+            $.ajax({
+                url: '/Admin/GetStatistics',
+                type: 'GET',
+                success: function(data) {
+                    $('#totalCompanies').text(data.totalCompanies || 0);
+                    $('#totalCarModels').text(data.totalCarModels || 0);
+                }
+            });
+        }
+        
+        // تحديث كل دقيقة
+        $(document).ready(function() {
+            updateStatistics();
+            setInterval(updateStatistics, 60000); // كل دقيقة
+        });
+        
+          function deleteProduct(productId) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                console.log(`جاري حذف المنتج ${productId}...`);
+                
+                // إظهار تأثير التحميل على الزر
+                const deleteBtn = event.target.closest('button');
+                const originalHtml = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                deleteBtn.disabled = true;
+                
+                // إضافة الـ token
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                
+                $.ajax({
+                    url: '/Admin/DeleteProduct/' + productId,
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    data: {
+                        __RequestVerificationToken: token
+                    },
+                    success: function(response) {
+                        console.log('استجابة الحذف:', response);
+                        
+                        // استعادة الزر
+                        deleteBtn.innerHTML = originalHtml;
+                        deleteBtn.disabled = false;
+                        
+                        if (response.success) {
+                            // 1. عرض رسالة النجاح
+                            location.reload();
+                            
+                            // 2. إزالة الصف بتأثير سلس
+                            const row = document.querySelector(`tr:has(td:first-child:contains("${productId}"))`);
+                            if (row) {
+                                // تأثير اختفاء
+                                row.style.transition = 'all 0.5s ease';
+                                row.style.opacity = '0';
+                                row.style.transform = 'translateX(-50px)';
+                                row.style.height = '0';
+                                row.style.overflow = 'hidden';
+                                
+                                // 3. إعادة تحميل الصفحة بعد انتهاء التأثير
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 800);
+                            } else {
+                                // إذا لم نجد الصف، إعادة تحميل فورية
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 1000);
+                            }
+                            
+                        } else {
+                            showToast(response.message || 'حدث خطأ أثناء الحذف', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('خطأ في AJAX:', error);
+                        
+                        // استعادة الزر
+                        deleteBtn.innerHTML = originalHtml;
+                        deleteBtn.disabled = false;
+                        
+                        showToast('حدث خطأ في الاتصال بالخادم', 'error');
+                    }
+                });
+            }
+        }
+
+        
+        function showToast(message, type) {
+            var toastClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            var toast = $('<div class="alert ' + toastClass + ' alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999;">' +
+                         '<i class="fas ' + (type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle') + ' me-2"></i>' +
+                         message +
+                         '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                         '</div>');
+            
+            $('body').append(toast);
+            setTimeout(() => toast.alert('close'), 3000);
+        }
+    </script>
+}

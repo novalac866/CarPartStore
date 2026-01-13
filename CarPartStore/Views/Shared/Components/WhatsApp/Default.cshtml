@@ -1,0 +1,10 @@
+﻿@model CarPartStore.Models.Settings
+
+@if (!string.IsNullOrEmpty(Model?.WhatsAppNumber))
+{
+    <a href="https://wa.me/@Model.WhatsAppNumber"
+       class="whatsapp-float"
+       target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+}

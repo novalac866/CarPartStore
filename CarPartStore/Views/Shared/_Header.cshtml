@@ -1,0 +1,41 @@
+﻿@{
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-black fixed-top shadow">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        <!-- شعار -->
+        <a class="navbar-brand logo-container" href="/">
+            <img src="~/images/Car.jpg" 
+                 alt="@(isRTL ? "متجر قطع غيار" : "Car Parts Store")"
+                 class="logo-img"
+                 style="height: 60px; max-height: 60px; width: auto;">
+        </a>
+
+        <!-- Right Side Icons (Cart + Language) -->
+        <div class="d-flex align-items-center">
+            <!-- Cart Icon -->
+            <a href="/Cart" class="btn btn-outline-light btn-sm ms-2 position-relative cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge">0</span>
+            </a>
+
+            <!-- Language Switcher -->
+            <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm ms-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-globe"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-@(isRTL ? "start" : "end")">
+                    <li><a class="dropdown-item lang-switcher" data-lang="ar">العربية</a></li>
+                    <li><a class="dropdown-item lang-switcher" data-lang="en">English</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .logo-container {
+            padding: 0; 
+        }
+    </style>
+</nav>

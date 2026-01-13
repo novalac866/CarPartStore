@@ -1,0 +1,453 @@
+﻿@using System.Globalization
+@using CarPartsStore.Services
+@inject IProductService ProductService
+@{
+    var isRTL = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var currentId = ViewContext.RouteData.Values["Id"]?.ToString() ?? "";
+    
+    // جلب عدد الشركات والموديلات لعرضها في القائمة
+    var companiesCount = 0;
+    var carModelsCount = 0;
+    
+    try
+    {
+        var companies = await ProductService.GetAllCompaniesAsync();
+        var carModels = await ProductService.GetAllCarModelsAsync();
+        
+        // التعديل: استخدام null check بدلاً من ?.
+        companiesCount = companies != null ? companies.Count : 0;
+        carModelsCount = carModels != null ? carModels.Count : 0;
+    }
+    catch
+    {
+        companiesCount = 0;
+        carModelsCount = 0;
+    }
+    
+    // جلب عدد المنتجات لعرضها في القائمة
+    var totalProducts = ViewBag.TotalProducts ?? 0;
+    
+    // إذا كنا في صفحة المنتجات ولم يكن ViewBag يحتوي على العدد
+    if (currentAction == "Products" && totalProducts == 0)
+    {
+        try
+        {
+            var productsList = await ProductService.GetAllProductsAsync();
+            if (productsList != null)
+            {
+                totalProducts = productsList.Count();
+            }
+        }
+        catch 
+        {
+            totalProducts = 0;
+        }
+    }
+}
+
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentCulture.TwoLetterISOLanguageName" dir="@(isRTL ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - نظام إدارة المتجر</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="~/css/admin.css">
+    
+    @RenderSection("Styles", required: false)
+    
+    <style>
+        /* تثبيت القائمة على اليسار فقط - هذه الإضافة الوحيدة */
+        .admin-sidebar {
+            right: auto !important;
+            left: 0 !important;
+        }
+        
+        .admin-main-content {
+            margin-right: 0 !important;
+            margin-left: var(--sidebar-width) !important;
+        }
+        
+        .admin-nav-link {
+            border-right: none !important;
+            border-left: 3px solid transparent !important;
+        }
+        
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            border-right-color: transparent !important;
+            border-left-color: var(--secondary-color) !important;
+        }
+        
+        .admin-sidebar-toggle {
+            left: auto !important;
+            right: 15px !important;
+        }
+        
+        /* دعم RTL */
+        [dir="rtl"] .admin-sidebar {
+            left: auto !important;
+            right: 0 !important;
+        }
+        
+        [dir="rtl"] .admin-main-content {
+            margin-left: 0 !important;
+            margin-right: var(--sidebar-width) !important;
+        }
+        
+        [dir="rtl"] .admin-nav-link {
+            border-left: none !important;
+            border-right: 3px solid transparent !important;
+        }
+        
+        [dir="rtl"] .admin-nav-link:hover,
+        [dir="rtl"] .admin-nav-link.active {
+            border-left-color: transparent !important;
+            border-right-color: var(--secondary-color) !important;
+        }
+        
+        [dir="rtl"] .admin-sidebar-toggle {
+            right: auto !important;
+            left: 15px !important;
+        }
+        
+        /* تعديلات للجوال */
+        @@media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%) !important;
+            }
+            
+            [dir="rtl"] .admin-sidebar {
+                transform: translateX(100%) !important;
+            }
+            
+            .admin-sidebar.active {
+                transform: translateX(0) !important;
+            }
+            
+            .admin-main-content {
+                margin-left: 0 !important;
+            }
+            
+            [dir="rtl"] .admin-main-content {
+                margin-right: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="admin-body">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <!-- Sidebar Header -->
+        <div class="admin-sidebar-header">
+            <a href="/Admin/Dashboard" class="admin-sidebar-brand">
+                <i class="fas fa-user-cog"></i>
+                <span>لوحة التحكم</span>
+            </a>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="admin-sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "Dashboard" ? "active" : "")" 
+                       href="/Admin/Dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-divider">
+                    <span class="small text-muted">إدارة المنتجات</span>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "Categories" ? "active" : "")" 
+                       href="/Admin/Categories">
+                        <i class="fas fa-tags"></i>
+                        <span>التصنيفات</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "Products" ? "active" : "")" 
+                       href="/Admin/Products">
+                        <i class="fas fa-boxes"></i>
+                        <span>المنتجات</span>
+                        <span class="badge bg-primary float-end">@totalProducts</span>
+                    </a>
+                </li>
+
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link" href="/Admin/Offers">
+                        <i class="fas fa-tags"></i>
+                        <span>العروض والتخفيضات</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "AddProduct" ? "active" : "")" 
+                       href="/Admin/AddProduct">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>إضافة منتج</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "ImportExcel" ? "active" : "")" 
+                       href="/Admin/ImportExcel">
+                        <i class="fas fa-file-excel"></i>
+                        <span>استيراد Excel</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link" href="/Admin/ExportProducts">
+                        <i class="fas fa-file-export"></i>
+                        <span>تصدير المنتجات</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-divider">
+                    <span class="small text-muted">إدارة الشركات والموديلات</span>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentController == "Companies" ? "active" : "")" 
+                       href="/Admin/Companies">
+                        <i class="fas fa-industry"></i>
+                        <span>الشركات</span>
+                        <span class="badge bg-warning float-end">@companiesCount</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentController == "CarModels" ? "active" : "")" 
+                       href="/Admin/CarModels">
+                        <i class="fas fa-car"></i>
+                        <span>موديلات السيارات</span>
+                        <span class="badge bg-info float-end">@carModelsCount</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-divider">
+                    <span class="small text-muted">إعدادات النظام</span>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link @(currentAction == "Settings" ? "active" : "")" 
+                      href="/Settings/Index">
+                        <i class="fas fa-cog"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-divider">
+                    <span class="small text-muted">روابط سريعة</span>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link" href="/" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>عرض المتجر</span>
+                    </a>
+                </li>
+                
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link text-danger" href="/Admin/Logout" 
+                       onclick="return confirm('هل أنت متأكد من تسجيل الخروج؟')">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل خروج</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button (Mobile) -->
+    <button class="admin-sidebar-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <!-- Navbar -->
+        <nav class="admin-navbar">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Page Title -->
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                    
+                    <!-- User Info -->
+                    <div class="dropdown">
+                        <button class="admin-btn admin-btn-primary dropdown-toggle" 
+                                type="button" data-bs-toggle="dropdown">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="ms-2 text-start">
+                                    <small>مسؤول النظام</small><br>
+                                    <strong>@Context.Session.GetString("AdminUser") ?? "Admin"</strong>
+                                </div>
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/Admin/Dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>لوحة التحكم
+                            </a></li>
+                            <li><a class="dropdown-item" href="/Settings/Index">
+                                <i class="fas fa-user-cog me-2"></i>الإعدادات
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/" target="_blank">
+                                <i class="fas fa-store me-2"></i>عرض المتجر
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/Admin/Logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>تسجيل خروج
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Notifications Container -->
+        <div id="notifications" class="admin-content-wrapper"></div>
+
+        <!-- Content -->
+        <main class="admin-content-wrapper admin-fade-in">
+            <!-- عرض رسائل TempData -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-4">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["Warning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show mb-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @TempData["Warning"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["Info"] != null)
+            {
+                <div class="alert alert-info alert-dismissible fade show mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    @TempData["Info"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+       <!-- Footer -->
+<footer class="admin-footer">
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <!-- يسار: معلومات النظام -->
+            <p class="mb-0">
+                &copy; @DateTime.Now.Year نظام إدارة متجر قطع غيار السيارات
+                <span class="mx-2">•</span>
+                الإصدار: 1.0.0
+                <span class="mx-2">•</span>
+                <i class="fas fa-user me-1"></i>@Context.Session.GetString("AdminUser") ?? "Admin"
+            </p>
+
+            <!-- يمين: بيانات المتجر -->
+            <div class="text-end">
+                @await Component.InvokeAsync("StoreInfo")
+            </div>
+        </div>
+
+        <!-- الوقت والتاريخ -->
+        <small class="d-block mt-2">
+            <i class="fas fa-clock me-1"></i>
+            <span class="admin-current-time"></span>
+            <span class="mx-2">|</span>
+            <span class="admin-current-date"></span>
+            <span class="mx-2">|</span>
+            <span>آخر دخول: @DateTime.Now.ToString("yyyy/MM/dd HH:mm")</span>
+        </small>
+
+    </div>
+</footer>
+
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Admin JavaScript -->
+    <script src="~/js/admin.js"></script>
+    
+    <script>
+        // تحديث الوقت والتاريخ
+        function updateDateTime() {
+            var now = new Date();
+            var time = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            var date = now.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            $('.admin-current-time').text(time);
+            $('.admin-current-date').text(date);
+        }
+        
+        // تحديث كل ثانية
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        
+        // Sidebar toggle for mobile
+        $('.admin-sidebar-toggle').click(function() {
+            $('.admin-sidebar').toggleClass('active');
+            $('.admin-main-content').toggleClass('sidebar-active');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        $(document).click(function(event) {
+            if ($(window).width() <= 768) {
+                if (!$(event.target).closest('.admin-sidebar, .admin-sidebar-toggle').length) {
+                    $('.admin-sidebar').removeClass('active');
+                    $('.admin-main-content').removeClass('sidebar-active');
+                }
+            }
+        });
+        
+        // Auto-dismiss alerts after 5 seconds
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('.alert:not(.alert-permanent)').alert('close');
+            }, 5000);
+        });
+    </script>
+    
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

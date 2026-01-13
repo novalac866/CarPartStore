@@ -1,0 +1,371 @@
+﻿@model IEnumerable<Product>
+@{
+    Layout = "_AdminLayout";  // 👈 إضافة هذا السطر
+    ViewData["Title"] = "لوحة التحكم";
+    var totalProducts = ViewBag.TotalProducts ?? 0;
+    var totalCategories = ViewBag.TotalCategories ?? 0;
+    var totalCompanies = ViewBag.TotalCompanies ?? 0;
+    var totalCarModels = ViewBag.TotalCarModels ?? 0;
+    var recentProducts = ViewBag.RecentProducts as List<Product> ?? new List<Product>();
+}
+@Html.AntiForgeryToken()
+
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-boxes me-2"></i>
+                    إدارة المنتجات
+                </h2>
+                <div>
+                    <a href="/Admin/AddProduct" class="btn btn-success">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        إضافة منتج جديد
+                    </a>
+                    <a href="/Admin/ImportExcel" class="btn btn-info">
+                        <i class="fas fa-file-excel me-2"></i>
+                        استيراد من إكسل
+                    </a>
+                    <a href="/Admin/ExportProducts" class="btn btn-warning">
+                        <i class="fas fa-file-export me-2"></i>
+                        تصدير للإكسل
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فلترة وبحث -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">البحث</label>
+                            <div class="input-group">
+                                <input type="text" id="searchInput" class="form-control" 
+                                       placeholder="ابحث بالاسم أو الرقم...">
+                                <button class="btn btn-outline-primary" onclick="searchProducts()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                       <div class="col-md-4 mb-3">
+                        <label class="form-label">التصنيف</label>
+                        <select id="categoryFilter" class="form-select" onchange="searchProducts()">
+                                    <option value="">اختر تصنيف</option> <!-- هذا الخيار لعرض جميع المنتجات -->
+
+                                <option value="">عرض الكل</option> <!-- هذا الخيار لعرض جميع المنتجات -->
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var category in ViewBag.Categories)
+                                    {
+                                        <option value="@category.Id">@category.NameAr</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">الترتيب</label>
+                            <select id="sortBy" class="form-select" onchange="filterProducts()">
+                                <option value="newest">الأحدث أولاً</option>
+                                <option value="oldest">الأقدم أولاً</option>
+                                <option value="name_asc">الاسم (أ-ي)</option>
+                                <option value="name_desc">الاسم (ي-أ)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول المنتجات -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">لا توجد منتجات</h4>
+                            <p class="text-muted mb-4">
+                                لم تقم بإضافة أي منتجات بعد
+                            </p>
+                            <a href="/Admin/AddProduct" class="btn btn-primary btn-lg">
+                                <i class="fas fa-plus me-2"></i>
+                                أضف أول منتج
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>الصورة</th>
+                                        <th>رقم القطعة</th>
+                                        <th>اسم المنتج</th>
+                                        <th>التصنيف</th>
+                                        <th>تاريخ الإضافة</th>
+                                        <th>آخر تحديث</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in Model)
+                                    {
+                                        <tr>
+                                            <td>@product.Id</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                                {
+                                                    <img src="@product.ImageUrl" class="img-thumbnail" 
+                                                         style="width: 60px; height: 60px; object-fit: cover;" 
+                                                         alt="@product.NameAr">
+                                                }
+                                                else
+                                                {
+                                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                         style="width: 60px; height: 60px;">
+                                                        <i class="fas fa-car text-muted"></i>
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-dark">@product.PartNumber</span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>@product.NameAr</strong>
+                                                    @if (!string.IsNullOrEmpty(product.NameEn))
+                                                    {
+                                                        <br>
+                                                        <small class="text-muted">@product.NameEn</small>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (product.Category != null)
+                                                {
+                                                    <span class="badge bg-info">@product.Category.NameAr</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">@product.CreatedDate.ToString("yyyy/MM/dd")</small>
+                                            </td>
+                                            <td>
+                                                @if (product.UpdatedDate.HasValue)
+                                                {
+                                                    <small class="text-muted">@product.UpdatedDate.Value.ToString("yyyy/MM/dd")</small>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">-</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                   
+                                                    <a href="/Admin/EditProduct/@product.Id" class="btn btn-sm btn-outline-primary"
+                                                       title="تعديل">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button class="btn btn-sm btn-outline-danger" 
+                                                            onclick="deleteProduct(@product.Id)"
+                                                            title="حذف">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- ترقيم الصفحات -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <div>
+                                <span class="text-muted">
+                                    عرض
+                                    <strong>@Model.Count()</strong> 
+                                    منتج
+                                </span>
+                            </div>
+                            <nav>
+                                <ul class="pagination">
+                                    <li class="page-item disabled">
+                                        <a class="page-link" href="#" tabindex="-1">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function searchProducts() {
+            var searchTerm = $('#searchInput').val();
+            var categoryId = $('#categoryFilter').val();
+            var sortBy = $('#sortBy').val();
+            
+            window.location.href = `/Admin/Products?search=${searchTerm}&category=${categoryId}&sort=${sortBy}`;
+        }
+        
+        function filterProducts() {
+            searchProducts();
+        }
+        
+        function deleteProduct(productId) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                console.log(`جاري حذف المنتج ${productId}...`);
+                
+                // إظهار تأثير التحميل على الزر
+                const deleteBtn = event.target.closest('button');
+                const originalHtml = deleteBtn.innerHTML;
+                deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                deleteBtn.disabled = true;
+                
+                // إضافة الـ token
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                
+                $.ajax({
+                    url: '/Admin/DeleteProduct/' + productId,
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    data: {
+                        __RequestVerificationToken: token
+                    },
+                    success: function(response) {
+                        console.log('استجابة الحذف:', response);
+                        
+                        // استعادة الزر
+                        deleteBtn.innerHTML = originalHtml;
+                        deleteBtn.disabled = false;
+                        
+                        if (response.success) {
+                            // 1. عرض رسالة النجاح
+                            location.reload();
+                            
+                            // 2. إزالة الصف بتأثير سلس
+                            const row = document.querySelector(`tr:has(td:first-child:contains("${productId}"))`);
+                            if (row) {
+                                // تأثير اختفاء
+                                row.style.transition = 'all 0.5s ease';
+                                row.style.opacity = '0';
+                                row.style.transform = 'translateX(-50px)';
+                                row.style.height = '0';
+                                row.style.overflow = 'hidden';
+                                
+                                // 3. إعادة تحميل الصفحة بعد انتهاء التأثير
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 800);
+                            } else {
+                                // إذا لم نجد الصف، إعادة تحميل فورية
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 1000);
+                            }
+                            
+                        } else {
+                            showToast(response.message || 'حدث خطأ أثناء الحذف', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('خطأ في AJAX:', error);
+                        
+                        // استعادة الزر
+                        deleteBtn.innerHTML = originalHtml;
+                        deleteBtn.disabled = false;
+                        
+                        showToast('حدث خطأ في الاتصال بالخادم', 'error');
+                    }
+                });
+            }
+        }
+
+        // دالة تحديث العداد
+        function updateProductCount() {
+            const rowCount = document.querySelectorAll('tbody tr').length;
+            const countElement = document.querySelector('.d-flex.justify-content-between strong');
+            if (countElement) {
+                countElement.textContent = rowCount;
+            }
+        }
+
+        // دالة عرض الرسائل (محسنة)
+        function showToast(message, type) {
+            // إزالة أي رسائل سابقة
+            $('.toast-container').remove();
+            
+            const toastClass = type === 'success' ? 'bg-success' : 
+                              type === 'error' ? 'bg-danger' : 
+                              type === 'warning' ? 'bg-warning' : 'bg-info';
+            
+            const icon = type === 'success' ? 'fas fa-check-circle' :
+                        type === 'error' ? 'fas fa-exclamation-circle' : 
+                        type === 'warning' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+            
+            const toastHtml = `
+                <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999">
+                    <div class="toast align-items-center text-white ${toastClass} border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="${icon} me-2"></i>
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(toastHtml);
+            
+            // تهيئة وعرض الـ toast
+            $('.toast').toast({
+                autohide: true,
+                delay: 5000
+            });
+            $('.toast').toast('show');
+            
+            // إزالة الـ toast بعد اختفائه
+            $('.toast').on('hidden.bs.toast', function () {
+                $(this).closest('.toast-container').remove();
+            });
+        }
+        
+        function showToast(message, type) {
+            // إضافة كود لعرض رسالة تنبيه
+            alert(message);
+        }
+    </script>
+}

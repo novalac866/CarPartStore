@@ -1,0 +1,31 @@
+﻿@model CarPartStore.Models.Settings
+
+<div class="store-info-footer">
+    @if (!string.IsNullOrEmpty(Model.WhatsAppNumber))
+    {
+        <div class="store-info-item">
+            <i class="fab fa-whatsapp text-success"></i>
+            <a href="https://wa.me/@Model.WhatsAppNumber" target="_blank">
+                @Model.WhatsAppNumber
+            </a>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.StoreEmail))
+    {
+        <div class="store-info-item">
+            <i class="fas fa-envelope"></i>
+            <a href="mailto:@Model.StoreEmail">
+                @Model.StoreEmail
+            </a>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.StoreAddress))
+    {
+        <div class="store-info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>@Model.StoreAddress</span>
+        </div>
+    }
+</div>

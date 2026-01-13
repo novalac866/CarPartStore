@@ -1,0 +1,51 @@
+﻿@model CarPartsStore.Controllers.ErrorViewModel
+@{
+    ViewData["Title"] = "خطأ";
+    var isRTL = System.Globalization.CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>@(isRTL ? "حدث خطأ" : "An Error Occurred")</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-bug fa-5x text-muted"></i>
+                    </div>
+                    
+                    <h5 class="text-danger mb-3">
+                        @(isRTL ? "عذراً، حدث خطأ أثناء معالجة طلبك" : "Sorry, an error occurred while processing your request")
+                    </h5>
+                    
+                    @if (Model.ShowRequestId)
+                    {
+                        <div class="alert alert-info mt-3">
+                            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                        </div>
+                    }
+                    
+                    <p class="mt-4">
+                        @(isRTL ? 
+                            "لقد واجهنا مشكلة فنية. فريق الدعم الفني قد تم إخطاره وسنعمل على حل المشكلة في أسرع وقت." :
+                            "We encountered a technical issue. Our support team has been notified and we'll fix it as soon as possible.")
+                    </p>
+                    
+                    <div class="mt-4">
+                        <a href="/" class="btn btn-primary me-2">
+                            <i class="fas fa-home me-2"></i>
+                            @(isRTL ? "العودة للرئيسية" : "Back to Home")
+                        </a>
+                        
+                        <a href="/Home/Contact" class="btn btn-outline-secondary">
+                            <i class="fas fa-envelope me-2"></i>
+                            @(isRTL ? "اتصل بنا" : "Contact Us")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
